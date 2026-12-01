@@ -7,4 +7,9 @@ void createInertiaApp({
     progress: {
         color: '#4B5563',
     },
+    layout(page) {
+        if(page.startsWith('Admin/')) {
+            return 
+        }
+    },
 });
