@@ -6,7 +6,9 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -20,6 +22,10 @@ use Illuminate\Support\Carbon;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, Target> $createdTargets
+ * @property-read Collection<int, Vulnerability> $approvedVulnerabilities
+ * @property-read Collection<int, VulnerabilityReview> $vulnerabilityReviews
+ * @property-read Collection<int, Report> $generatedReports
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -39,5 +45,25 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function createdTargets(): HasMany
+    {
+        return $this->hasMany(Target::class, 'created_by');
+    }
+
+    public function approvedVulnerabilities(): HasMany
+    {
+        return $this->hasMany(Vulnerability::class, 'approved_by');
+    }
+
+    public function vulnerabilityReviews(): HasMany
+    {
+        return $this->hasMany(VulnerabilityReview::class, 'reviewer_id');
+    }
+
+    public function generatedReports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'generated_by');
     }
 }
