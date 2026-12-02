@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property-read User $creator
  * @property-read Collection<int, ScanJob> $scanJobs
  * @property-read Collection<int, Vulnerability> $vulnerabilities
+ * @property-read Collection<int, Report> $reports
  */
 #[Fillable(['name', 'target_url', 'api_spec_url', 'target_type', 'environment', 'is_verified', 'verification_token', 'allowlist_note'])]
 class Target extends Model
@@ -54,5 +55,10 @@ class Target extends Model
     public function vulnerabilities(): HasMany
     {
         return $this->hasMany(Vulnerability::class);
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
     }
 }

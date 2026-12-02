@@ -1,120 +1,203 @@
-import { Head, Link } from '@inertiajs/react';
-import { type ReactNode, useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
+import { type ReactNode, useMemo, useState } from 'react';
 import LayoutApp from '@/layouts/LayoutApp';
 
-interface AuditRow {
-    id: string;
+export interface AuditRow {
+    id: number | string;
     name: string;
     scope: string;
     icon: string;
     high: number;
     med: number;
     low: number;
-    status: 'Active' | 'Completed';
+    status: string;
     statusStyle: 'green' | 'amber' | 'red';
     score: number;
-    scoreColor: string;
     remediation: number;
 }
 
+export interface RiskMetric {
+    count: number;
+    changePercent: number;
+    sparkline: number[];
+}
+
+export interface TrendPoint {
+    label: string;
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+}
+
+export interface GlobalPageProps {
+    lastSyncedText?: string | null;
+    selectedRange?: string;
+    metrics: {
+        high: RiskMetric;
+        medium: RiskMetric;
+        low: RiskMetric;
+    };
+    trendSeries: TrendPoint[];
+    audits: AuditRow[];
+    summary: {
+        totalRepositories: number;
+        averageRiskScore: number;
+        remediationVelocityPercent: number;
+    };
+}
+
 const RANGES = [
-    'Last 7 Days',
-    'Last 30 Days',
-    'Last 90 Days',
-    'Year to Date',
+    { value: '7d', label: 'Last 7 Days' },
+    { value: '30d', label: 'Last 30 Days' },
+    { value: '90d', label: 'Last 90 Days' },
+    { value: 'ytd', label: 'Year to Date' },
 ] as const;
 
-const AUDIT_ROWS: AuditRow[] = [
-    {
-        id: 'a1',
-        name: 'Internal App Security Review',
-        scope: 'Scope: Core API & Microservices',
-        icon: 'terminal',
-        high: 12,
-        med: 24,
-        low: 48,
-        status: 'Active',
-        statusStyle: 'green',
-        score: 76,
-        scoreColor: 'text-amber-400',
-        remediation: 30,
-    },
-    {
-        id: 'a2',
-        name: 'External Cloud Infrastructure',
-        scope: 'Scope: AWS US-East Prod Cluster',
-        icon: 'cloud',
-        high: 19,
-        med: 38,
-        low: 72,
-        status: 'Completed',
-        statusStyle: 'amber',
-        score: 86,
-        scoreColor: 'text-[#ef4444]',
-        remediation: 30,
-    },
-    {
-        id: 'a3',
-        name: 'Network Segregation Audit',
-        scope: 'Scope: Zero-Trust Perimeter VLANs',
-        icon: 'lan',
-        high: 4,
-        med: 18,
-        low: 62,
-        status: 'Completed',
-        statusStyle: 'red',
-        score: 40,
-        scoreColor: 'text-[#34d399]',
-        remediation: 30,
-    },
-    {
-        id: 'a4',
-        name: 'Customer Data Portal',
-        scope: 'Scope: OAuth2 & SAML IdP Flows',
-        icon: 'badge',
-        high: 3,
-        med: 11,
-        low: 35,
-        status: 'Active',
-        statusStyle: 'green',
-        score: 40,
-        scoreColor: 'text-[#34d399]',
-        remediation: 20,
-    },
-    {
-        id: 'a5',
-        name: 'API Endpoint Test',
-        scope: 'Scope: REST / GraphQL Gateways',
-        icon: 'code',
-        high: 8,
-        med: 22,
-        low: 50,
-        status: 'Completed',
-        statusStyle: 'green',
-        score: 55,
-        scoreColor: 'text-amber-400',
-        remediation: 30,
-    },
-];
+function getScoreColor(score: number): string {
+    if (score >= 75) return 'text-[#ef4444]';
+    if (score >= 45) return 'text-amber-400';
+    return 'text-[#34d399]';
+}
 
-export default function GlobalPage() {
-    const [rangeIdx, setRangeIdx] = useState(1);
-    const [filterText, setFilterText] = useState('');
-    const [exporting, setExporting] = useState(false);
+function buildSparklinePaths(values: number[], width = 100, height = 32) {
+    if (values.length === 0) {
+        return {
+            linePath: `M 0 ${height - 4} L ${width} ${height - 4}`,
+            areaPath: `M 0 ${height - 4} L ${width} ${height - 4} L ${width} ${height} L 0 ${height} Z`,
+        };
+    }
 
-    const filteredRows = AUDIT_ROWS.filter((row) => {
-        const q = filterText.toLowerCase().trim();
-        return (
-            !q ||
-            row.name.toLowerCase().includes(q) ||
-            row.scope.toLowerCase().includes(q)
-        );
+    const pts = values.length === 1 ? [values[0], values[0]] : values;
+    const min = Math.min(...pts);
+    const max = Math.max(...pts);
+    const span = max - min || 1;
+    const padY = 4;
+
+    const coords = pts.map((val, idx) => {
+        const x = (idx / (pts.length - 1)) * width;
+        const y = height - padY - ((val - min) / span) * (height - padY * 2);
+        return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
     });
 
-    const handleExport = () => {
-        setExporting(true);
-        setTimeout(() => setExporting(false), 1500);
+    const linePath = coords
+        .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`)
+        .join(' ');
+    const areaPath = `${linePath} L ${width} ${height} L 0 ${height} Z`;
+
+    return { linePath, areaPath };
+}
+
+function buildTrendChart(series: TrendPoint[]) {
+    const left = 40;
+    const right = 525;
+    const top = 15;
+    const bottom = 120;
+
+    const allValues = series.flatMap((p) => [
+        p.critical,
+        p.high,
+        p.medium,
+        p.low,
+    ]);
+    const rawMax = Math.max(1, ...allValues);
+    const maxVal = Math.ceil(rawMax / 5) * 5;
+
+    const mapPoint = (idx: number, value: number) => {
+        const x =
+            series.length <= 1
+                ? (left + right) / 2
+                : left + (idx / (series.length - 1)) * (right - left);
+        const y = bottom - (value / maxVal) * (bottom - top);
+        return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), value };
     };
+
+    const buildSeries = (key: 'critical' | 'high' | 'medium' | 'low') => {
+        const points = series.map((item, idx) => mapPoint(idx, item[key]));
+        const path = points
+            .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x} ${p.y}`)
+            .join(' ');
+        return { points, path };
+    };
+
+    const yTicks = [maxVal, Math.round((maxVal * 2) / 3), Math.round(maxVal / 3), 0];
+
+    return {
+        yTicks,
+        critical: buildSeries('critical'),
+        high: buildSeries('high'),
+        medium: buildSeries('medium'),
+        low: buildSeries('low'),
+    };
+}
+
+export default function GlobalPage({
+    lastSyncedText,
+    selectedRange = '30d',
+    metrics,
+    trendSeries = [],
+    audits = [],
+    summary,
+}: GlobalPageProps) {
+    const [filterText, setFilterText] = useState('');
+
+    const currentRangeIndex = Math.max(
+        0,
+        RANGES.findIndex((r) => r.value === selectedRange),
+    );
+
+    const filteredRows = useMemo(() => {
+        const q = filterText.toLowerCase().trim();
+        return audits.filter(
+            (row) =>
+                !q ||
+                row.name.toLowerCase().includes(q) ||
+                row.scope.toLowerCase().includes(q),
+        );
+    }, [audits, filterText]);
+
+    const chart = useMemo(() => buildTrendChart(trendSeries), [trendSeries]);
+
+    const handleCycleRange = () => {
+        const nextRange = RANGES[(currentRangeIndex + 1) % RANGES.length];
+        router.get(
+            window.location.pathname,
+            { range: nextRange.value },
+            { preserveState: true, preserveScroll: true, replace: true },
+        );
+    };
+
+    const metricCards = [
+        {
+            key: 'high',
+            title: 'High Risks',
+            icon: 'local_fire_department',
+            accentText: 'text-[#ef4444]',
+            iconBg: 'bg-[#ef4444]/15 text-[#ef4444]',
+            gradient: 'from-[#3b1111]/40',
+            data: metrics.high,
+        },
+        {
+            key: 'medium',
+            title: 'Medium Risks',
+            icon: 'shield',
+            accentText: 'text-amber-400',
+            iconBg: 'bg-amber-400/15 text-amber-400',
+            gradient: 'from-[#2e1f08]/60',
+            data: metrics.medium,
+        },
+        {
+            key: 'low',
+            title: 'Low Risks',
+            icon: 'lock_open',
+            accentText: 'text-[#34d399]',
+            iconBg: 'bg-[#34d399]/15 text-[#34d399]',
+            gradient: 'from-[#065f46]/40',
+            data: metrics.low,
+        },
+    ] as const;
+
+    const velocitySign = summary.remediationVelocityPercent > 0 ? '+' : '';
 
     return (
         <div className="flex w-full flex-col pb-12">
@@ -128,7 +211,9 @@ export default function GlobalPage() {
                             Live Threat Posture
                         </span>
                         <span className="font-mono text-xs text-[#71717a]">
-                            SEC-ENG // SYNCED 4m AGO
+                            {lastSyncedText
+                                ? `SEC-ENG // SYNCED ${lastSyncedText}`
+                                : 'SEC-ENG // LIVE DATABASE'}
                         </span>
                     </div>
                     <h1 className="text-2xl font-bold tracking-tight text-[#fafafa] lg:text-3xl">
@@ -144,31 +229,26 @@ export default function GlobalPage() {
                 <div className="flex items-center gap-2.5">
                     <button
                         type="button"
-                        onClick={() =>
-                            setRangeIdx((idx) => (idx + 1) % RANGES.length)
-                        }
+                        onClick={handleCycleRange}
                         className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#18181b] px-3 py-1.5 text-xs font-medium text-[#fafafa] shadow-sm transition-colors hover:bg-[#1e1e22]"
                     >
                         <span className="material-symbols-outlined text-[16px] text-[#a78bfa]">
                             calendar_today
                         </span>
-                        <span>{RANGES[rangeIdx]}</span>
+                        <span>{RANGES[currentRangeIndex].label}</span>
                         <span className="material-symbols-outlined text-[16px] text-[#71717a]">
                             expand_more
                         </span>
                     </button>
-                    <button
-                        type="button"
-                        onClick={handleExport}
+                    <Link
+                        href="/reports"
                         className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#18181b] px-3 py-1.5 text-xs font-medium text-[#fafafa] shadow-sm transition-colors hover:bg-[#1e1e22]"
                     >
                         <span className="material-symbols-outlined text-[16px]">
-                            {exporting ? 'check' : 'file_download'}
+                            file_download
                         </span>
-                        <span className="hidden sm:inline">
-                            {exporting ? 'Exported' : 'Export PDF'}
-                        </span>
-                    </button>
+                        <span className="hidden sm:inline">Reports / Export</span>
+                    </Link>
                 </div>
             </div>
 
@@ -176,152 +256,74 @@ export default function GlobalPage() {
             <div className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-12">
                 {/* 3 Metrics Columns */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 xl:col-span-6">
-                    {/* Card 1: High Risks */}
-                    <div className="group relative flex flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-b from-[#3b1111]/40 via-[#121215] to-[#121215] p-4 shadow-md">
-                        <div className="mb-3 flex items-center justify-between">
-                            <span className="text-[11px] font-semibold tracking-wider text-[#ef4444] uppercase">
-                                High Risks
-                            </span>
-                            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#ef4444]/15 text-[#ef4444]">
-                                <span className="material-symbols-outlined text-[16px]">
-                                    local_fire_department
-                                </span>
-                            </div>
-                        </div>
-                        <div>
-                            <div className="mb-1 text-3xl font-bold tracking-tight text-[#fafafa]">
-                                85
-                            </div>
-                            <div className="flex items-center gap-1 text-[11px] font-medium text-[#ef4444]">
-                                <span className="material-symbols-outlined text-[14px]">
-                                    arrow_downward
-                                </span>
-                                <span>5%</span>
-                                <span className="ml-1 font-normal text-[#71717a]">
-                                    vs last month
-                                </span>
-                            </div>
-                        </div>
-                        <div className="mt-3 w-full pt-2">
-                            <svg
-                                className="h-11 w-full overflow-visible text-[#ef4444]"
-                                fill="none"
-                                preserveAspectRatio="none"
-                                viewBox="0 0 100 32"
-                            >
-                                <path
-                                    d="M0 24 C15 22, 22 28, 35 18 C48 8, 55 26, 70 12 C82 2, 90 14, 100 8"
-                                    stroke="currentColor"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth="2"
-                                />
-                                <path
-                                    d="M0 24 C15 22, 22 28, 35 18 C48 8, 55 26, 70 12 C82 2, 90 14, 100 8 L100 32 L0 32 Z"
-                                    fill="currentColor"
-                                    fillOpacity="0.08"
-                                />
-                            </svg>
-                        </div>
-                    </div>
+                    {metricCards.map((card) => {
+                        const { linePath, areaPath } = buildSparklinePaths(
+                            card.data.sparkline,
+                        );
+                        const isPositive = card.data.changePercent > 0;
+                        const absPercent = Math.abs(card.data.changePercent);
 
-                    {/* Card 2: Medium Risks */}
-                    <div className="group relative flex flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-b from-[#2e1f08]/60 via-[#121215] to-[#121215] p-4 shadow-md">
-                        <div className="mb-3 flex items-center justify-between">
-                            <span className="text-[11px] font-semibold tracking-wider text-amber-400 uppercase">
-                                Medium Risks
-                            </span>
-                            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-400/15 text-amber-400">
-                                <span className="material-symbols-outlined text-[16px]">
-                                    shield
-                                </span>
-                            </div>
-                        </div>
-                        <div>
-                            <div className="mb-1 text-3xl font-bold tracking-tight text-[#fafafa]">
-                                150
-                            </div>
-                            <div className="flex items-center gap-1 text-[11px] font-medium text-amber-400">
-                                <span className="material-symbols-outlined text-[14px]">
-                                    arrow_upward
-                                </span>
-                                <span>2%</span>
-                                <span className="ml-1 font-normal text-[#71717a]">
-                                    vs last month
-                                </span>
-                            </div>
-                        </div>
-                        <div className="mt-3 w-full pt-2">
-                            <svg
-                                className="h-11 w-full overflow-visible text-amber-400"
-                                fill="none"
-                                preserveAspectRatio="none"
-                                viewBox="0 0 100 32"
+                        return (
+                            <div
+                                key={card.key}
+                                className={`group relative flex flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-b ${card.gradient} via-[#121215] to-[#121215] p-4 shadow-md`}
                             >
-                                <path
-                                    d="M0 20 C18 26, 30 14, 45 22 C60 30, 72 10, 85 16 C92 20, 96 15, 100 12"
-                                    stroke="currentColor"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth="2"
-                                />
-                                <path
-                                    d="M0 20 C18 26, 30 14, 45 22 C60 30, 72 10, 85 16 C92 20, 96 15, 100 12 L100 32 L0 32 Z"
-                                    fill="currentColor"
-                                    fillOpacity="0.08"
-                                />
-                            </svg>
-                        </div>
-                    </div>
-
-                    {/* Card 3: Low Risks */}
-                    <div className="group relative flex flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-b from-[#065f46]/40 via-[#121215] to-[#121215] p-4 shadow-md">
-                        <div className="mb-3 flex items-center justify-between">
-                            <span className="text-[11px] font-semibold tracking-wider text-[#34d399] uppercase">
-                                Low Risks
-                            </span>
-                            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#34d399]/15 text-[#34d399]">
-                                <span className="material-symbols-outlined text-[16px]">
-                                    lock_open
-                                </span>
+                                <div className="mb-3 flex items-center justify-between">
+                                    <span
+                                        className={`text-[11px] font-semibold tracking-wider uppercase ${card.accentText}`}
+                                    >
+                                        {card.title}
+                                    </span>
+                                    <div
+                                        className={`flex h-7 w-7 items-center justify-center rounded-lg ${card.iconBg}`}
+                                    >
+                                        <span className="material-symbols-outlined text-[16px]">
+                                            {card.icon}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="mb-1 text-3xl font-bold tracking-tight text-[#fafafa]">
+                                        {card.data.count}
+                                    </div>
+                                    <div
+                                        className={`flex items-center gap-1 text-[11px] font-medium ${card.accentText}`}
+                                    >
+                                        <span className="material-symbols-outlined text-[14px]">
+                                            {isPositive
+                                                ? 'arrow_upward'
+                                                : 'arrow_downward'}
+                                        </span>
+                                        <span>{absPercent}%</span>
+                                        <span className="ml-1 font-normal text-[#71717a]">
+                                            vs prev period
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="mt-3 w-full pt-2">
+                                    <svg
+                                        className={`h-11 w-full overflow-visible ${card.accentText}`}
+                                        fill="none"
+                                        preserveAspectRatio="none"
+                                        viewBox="0 0 100 32"
+                                    >
+                                        <path
+                                            d={linePath}
+                                            stroke="currentColor"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth="2"
+                                        />
+                                        <path
+                                            d={areaPath}
+                                            fill="currentColor"
+                                            fillOpacity="0.08"
+                                        />
+                                    </svg>
+                                </div>
                             </div>
-                        </div>
-                        <div>
-                            <div className="mb-1 text-3xl font-bold tracking-tight text-[#fafafa]">
-                                310
-                            </div>
-                            <div className="flex items-center gap-1 text-[11px] font-medium text-[#34d399]">
-                                <span className="material-symbols-outlined text-[14px]">
-                                    arrow_downward
-                                </span>
-                                <span>10%</span>
-                                <span className="ml-1 font-normal text-[#71717a]">
-                                    vs last month
-                                </span>
-                            </div>
-                        </div>
-                        <div className="mt-3 w-full pt-2">
-                            <svg
-                                className="h-11 w-full overflow-visible text-[#34d399]"
-                                fill="none"
-                                preserveAspectRatio="none"
-                                viewBox="0 0 100 32"
-                            >
-                                <path
-                                    d="M0 18 C20 12, 35 24, 50 14 C65 4, 75 18, 88 10 C94 6, 97 12, 100 9"
-                                    stroke="currentColor"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth="2"
-                                />
-                                <path
-                                    d="M0 18 C20 12, 35 24, 50 14 C65 4, 75 18, 88 10 C94 6, 97 12, 100 9 L100 32 L0 32 Z"
-                                    fill="currentColor"
-                                    fillOpacity="0.08"
-                                />
-                            </svg>
-                        </div>
-                    </div>
+                        );
+                    })}
                 </div>
 
                 {/* Right Side: Vulnerability Trend Over Time Card */}
@@ -332,8 +334,8 @@ export default function GlobalPage() {
                                 Vulnerability Trend Over Time
                             </h2>
                             <p className="text-[11px] text-[#a1a1aa]">
-                                Aggregate severity distribution across 6-month
-                                window
+                                Aggregate severity distribution across{' '}
+                                {trendSeries.length || 0} periods
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
@@ -356,194 +358,79 @@ export default function GlobalPage() {
                         </div>
                     </div>
 
-                    <div className="relative flex h-44 w-full flex-col justify-end pt-3">
-                        <svg
-                            className="h-full w-full overflow-visible"
-                            fill="none"
-                            preserveAspectRatio="none"
-                            viewBox="0 0 540 140"
-                        >
-                            <line
-                                stroke="#27272a"
-                                strokeDasharray="3 3"
-                                strokeWidth="1"
-                                x1="30"
-                                x2="530"
-                                y1="15"
-                                y2="15"
-                            />
-                            <line
-                                stroke="#27272a"
-                                strokeDasharray="3 3"
-                                strokeWidth="1"
-                                x1="30"
-                                x2="530"
-                                y1="50"
-                                y2="50"
-                            />
-                            <line
-                                stroke="#27272a"
-                                strokeDasharray="3 3"
-                                strokeWidth="1"
-                                x1="30"
-                                x2="530"
-                                y1="85"
-                                y2="85"
-                            />
-                            <line
-                                stroke="#27272a"
-                                strokeWidth="1"
-                                x1="30"
-                                x2="530"
-                                y1="120"
-                                y2="120"
-                            />
-                            <text
-                                fill="#71717a"
-                                fontFamily="Geist"
-                                fontSize="9"
-                                textAnchor="end"
-                                x="20"
-                                y="18"
-                            >
-                                20
-                            </text>
-                            <text
-                                fill="#71717a"
-                                fontFamily="Geist"
-                                fontSize="9"
-                                textAnchor="end"
-                                x="20"
-                                y="53"
-                            >
-                                15
-                            </text>
-                            <text
-                                fill="#71717a"
-                                fontFamily="Geist"
-                                fontSize="9"
-                                textAnchor="end"
-                                x="20"
-                                y="88"
-                            >
-                                10
-                            </text>
-                            <text
-                                fill="#71717a"
-                                fontFamily="Geist"
-                                fontSize="9"
-                                textAnchor="end"
-                                x="20"
-                                y="123"
-                            >
-                                0
-                            </text>
-                            <path
-                                d="M 45 105 C 100 80, 160 55, 230 80 C 300 105, 360 40, 430 75 C 470 95, 500 70, 525 60"
-                                stroke="#ef4444"
-                                strokeLinecap="round"
-                                strokeWidth="2.2"
-                            />
-                            <circle
-                                cx="230"
-                                cy="80"
-                                fill="#ef4444"
-                                r="3.5"
-                                stroke="#121215"
-                                strokeWidth="2"
-                            />
-                            <circle
-                                cx="430"
-                                cy="75"
-                                fill="#ef4444"
-                                r="3.5"
-                                stroke="#121215"
-                                strokeWidth="2"
-                            />
-                            <path
-                                d="M 45 35 C 110 90, 160 30, 240 40 C 310 50, 360 110, 430 25 C 475 -2, 505 60, 525 78"
-                                stroke="#a78bfa"
-                                strokeLinecap="round"
-                                strokeWidth="2.2"
-                            />
-                            <circle
-                                cx="45"
-                                cy="35"
-                                fill="#a78bfa"
-                                r="3.5"
-                                stroke="#121215"
-                                strokeWidth="2"
-                            />
-                            <circle
-                                cx="240"
-                                cy="40"
-                                fill="#a78bfa"
-                                r="3.5"
-                                stroke="#121215"
-                                strokeWidth="2"
-                            />
-                            <circle
-                                cx="430"
-                                cy="25"
-                                fill="#a78bfa"
-                                r="3.5"
-                                stroke="#121215"
-                                strokeWidth="2"
-                            />
-                            <path
-                                d="M 45 78 C 110 110, 160 100, 240 70 C 320 40, 360 105, 430 72 C 480 50, 500 85, 525 88"
-                                stroke="#f59e0b"
-                                strokeLinecap="round"
-                                strokeWidth="2"
-                            />
-                            <circle
-                                cx="240"
-                                cy="70"
-                                fill="#f59e0b"
-                                r="3"
-                                stroke="#121215"
-                                strokeWidth="2"
-                            />
-                            <circle
-                                cx="430"
-                                cy="72"
-                                fill="#f59e0b"
-                                r="3"
-                                stroke="#121215"
-                                strokeWidth="2"
-                            />
-                            <path
-                                d="M 45 110 C 110 95, 160 115, 240 92 C 320 70, 370 75, 430 95 C 475 110, 505 100, 525 105"
-                                stroke="#34d399"
-                                strokeLinecap="round"
-                                strokeWidth="2"
-                            />
-                            <circle
-                                cx="160"
-                                cy="115"
-                                fill="#34d399"
-                                r="3"
-                                stroke="#121215"
-                                strokeWidth="2"
-                            />
-                            <circle
-                                cx="320"
-                                cy="70"
-                                fill="#34d399"
-                                r="3"
-                                stroke="#121215"
-                                strokeWidth="2"
-                            />
-                        </svg>
-                        <div className="mt-1 flex justify-between pr-1 pl-7 font-mono text-[11px] text-[#71717a]">
-                            <span>Jan</span>
-                            <span>Feb</span>
-                            <span>Mar</span>
-                            <span>Apr</span>
-                            <span>May</span>
-                            <span>Jun</span>
+                    {trendSeries.length === 0 ? (
+                        <div className="flex h-44 items-center justify-center font-mono text-xs text-[#71717a]">
+                            No trend data available yet.
                         </div>
-                    </div>
+                    ) : (
+                        <div className="relative flex h-44 w-full flex-col justify-end pt-3">
+                            <svg
+                                className="h-full w-full overflow-visible"
+                                fill="none"
+                                preserveAspectRatio="none"
+                                viewBox="0 0 540 140"
+                            >
+                                {[15, 50, 85, 120].map((y, idx) => (
+                                    <g key={y}>
+                                        <line
+                                            stroke="#27272a"
+                                            strokeDasharray={
+                                                y === 120 ? undefined : '3 3'
+                                            }
+                                            strokeWidth="1"
+                                            x1="30"
+                                            x2="530"
+                                            y1={y}
+                                            y2={y}
+                                        />
+                                        <text
+                                            fill="#71717a"
+                                            fontFamily="Geist"
+                                            fontSize="9"
+                                            textAnchor="end"
+                                            x="24"
+                                            y={y + 3}
+                                        >
+                                            {chart.yTicks[idx]}
+                                        </text>
+                                    </g>
+                                ))}
+
+                                {[
+                                    { series: chart.critical, color: '#ef4444' },
+                                    { series: chart.high, color: '#a78bfa' },
+                                    { series: chart.medium, color: '#f59e0b' },
+                                    { series: chart.low, color: '#34d399' },
+                                ].map(({ series, color }) => (
+                                    <g key={color}>
+                                        <path
+                                            d={series.path}
+                                            stroke={color}
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth="2.2"
+                                        />
+                                        {series.points.map((pt, i) => (
+                                            <circle
+                                                key={i}
+                                                cx={pt.x}
+                                                cy={pt.y}
+                                                fill={color}
+                                                r="3.2"
+                                                stroke="#121215"
+                                                strokeWidth="1.5"
+                                            />
+                                        ))}
+                                    </g>
+                                ))}
+                            </svg>
+                            <div className="mt-1 flex justify-between pr-1 pl-7 font-mono text-[11px] text-[#71717a]">
+                                {trendSeries.map((pt) => (
+                                    <span key={pt.label}>{pt.label}</span>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -574,7 +461,7 @@ export default function GlobalPage() {
                             />
                         </div>
                         <Link
-                            href="/vulnerability"
+                            href="/vulnerabilities"
                             prefetch
                             className="flex h-8 items-center rounded-lg bg-[#18181b] px-2.5 text-[#71717a] transition-colors hover:bg-[#1e1e22] hover:text-[#fafafa]"
                             title="View vulnerabilities"
@@ -609,105 +496,116 @@ export default function GlobalPage() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-transparent text-xs">
-                            {filteredRows.map((row) => (
-                                <tr
-                                    key={row.id}
-                                    className="group rounded-lg transition-colors hover:bg-[#18181b]/60"
-                                >
-                                    <td className="px-3 py-3">
-                                        <div className="flex items-center gap-3">
-                                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#18181b] text-[#a78bfa] transition-transform group-hover:scale-105">
-                                                <span className="material-symbols-outlined text-[18px]">
-                                                    {row.icon}
-                                                </span>
-                                            </div>
-                                            <div className="flex flex-col">
-                                                <span className="leading-tight font-medium text-[#fafafa]">
-                                                    {row.name}
-                                                </span>
-                                                <span className="font-mono text-[10px] text-[#71717a]">
-                                                    {row.scope}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="px-3 py-3">
-                                        <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                                            <span className="inline-flex items-center gap-1 rounded bg-[#3b1111]/60 px-1.5 py-0.5 text-[#ef4444]">
-                                                <span className="material-symbols-outlined text-[12px]">
-                                                    local_fire_department
-                                                </span>
-                                                {row.high}
-                                            </span>
-                                            <span className="inline-flex items-center gap-1 rounded bg-[#2e1f08]/80 px-1.5 py-0.5 text-amber-400">
-                                                <span className="material-symbols-outlined text-[12px]">
-                                                    shield
-                                                </span>
-                                                {row.med}
-                                            </span>
-                                            <span className="inline-flex items-center gap-1 rounded bg-[#065f46]/60 px-1.5 py-0.5 text-[#34d399]">
-                                                <span className="material-symbols-outlined text-[12px]">
-                                                    lock_open
-                                                </span>
-                                                {row.low}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td className="px-3 py-3">
-                                        {row.statusStyle === 'green' && (
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#065f46]/60 px-2 py-0.5 text-[11px] font-medium text-[#34d399]">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
-                                                {row.status}
-                                            </span>
-                                        )}
-                                        {row.statusStyle === 'amber' && (
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2e1f08]/80 px-2 py-0.5 text-[11px] font-medium text-amber-400">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                                                {row.status}
-                                            </span>
-                                        )}
-                                        {row.statusStyle === 'red' && (
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3b1111]/60 px-2 py-0.5 text-[11px] font-medium text-[#ef4444]">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-[#ef4444]" />
-                                                {row.status}
-                                            </span>
-                                        )}
-                                    </td>
-                                    <td className="px-3 py-3 text-center">
-                                        <span
-                                            className={`inline-block rounded bg-[#1e1e22] px-2.5 py-0.5 font-mono font-bold ${row.scoreColor}`}
-                                        >
-                                            {row.score}
-                                        </span>
-                                    </td>
-                                    <td className="px-3 py-3">
-                                        <div className="flex items-center gap-3">
-                                            <span className="w-8 font-mono text-[11px] text-[#71717a]">
-                                                {row.remediation}%
-                                            </span>
-                                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1e1e22]">
-                                                <div
-                                                    className="h-full rounded-full bg-[#a78bfa]"
-                                                    style={{
-                                                        width: `${row.remediation}%`,
-                                                    }}
-                                                />
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="px-3 py-3 text-right">
-                                        <Link
-                                            href="/vulnerability"
-                                            prefetch
-                                            className="inline-flex rounded p-1 text-[#71717a] transition-colors hover:bg-[#1e1e22] hover:text-[#fafafa]"
-                                        >
-                                            <span className="material-symbols-outlined text-[18px]">
-                                                more_horiz
-                                            </span>
-                                        </Link>
+                            {filteredRows.length === 0 ? (
+                                <tr>
+                                    <td
+                                        colSpan={6}
+                                        className="px-3 py-8 text-center font-mono text-xs text-[#71717a]"
+                                    >
+                                        No security audits found in database.
                                     </td>
                                 </tr>
-                            ))}
+                            ) : (
+                                filteredRows.map((row) => (
+                                    <tr
+                                        key={row.id}
+                                        className="group rounded-lg transition-colors hover:bg-[#18181b]/60"
+                                    >
+                                        <td className="px-3 py-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#18181b] text-[#a78bfa] transition-transform group-hover:scale-105">
+                                                    <span className="material-symbols-outlined text-[18px]">
+                                                        {row.icon || 'security'}
+                                                    </span>
+                                                </div>
+                                                <div className="flex flex-col">
+                                                    <span className="leading-tight font-medium text-[#fafafa]">
+                                                        {row.name}
+                                                    </span>
+                                                    <span className="font-mono text-[10px] text-[#71717a]">
+                                                        {row.scope}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-3 py-3">
+                                            <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                                                <span className="inline-flex items-center gap-1 rounded bg-[#3b1111]/60 px-1.5 py-0.5 text-[#ef4444]">
+                                                    <span className="material-symbols-outlined text-[12px]">
+                                                        local_fire_department
+                                                    </span>
+                                                    {row.high}
+                                                </span>
+                                                <span className="inline-flex items-center gap-1 rounded bg-[#2e1f08]/80 px-1.5 py-0.5 text-amber-400">
+                                                    <span className="material-symbols-outlined text-[12px]">
+                                                        shield
+                                                    </span>
+                                                    {row.med}
+                                                </span>
+                                                <span className="inline-flex items-center gap-1 rounded bg-[#065f46]/60 px-1.5 py-0.5 text-[#34d399]">
+                                                    <span className="material-symbols-outlined text-[12px]">
+                                                        lock_open
+                                                    </span>
+                                                    {row.low}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td className="px-3 py-3">
+                                            {row.statusStyle === 'green' && (
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#065f46]/60 px-2 py-0.5 text-[11px] font-medium text-[#34d399]">
+                                                    <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
+                                                    {row.status}
+                                                </span>
+                                            )}
+                                            {row.statusStyle === 'amber' && (
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2e1f08]/80 px-2 py-0.5 text-[11px] font-medium text-amber-400">
+                                                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                                                    {row.status}
+                                                </span>
+                                            )}
+                                            {row.statusStyle === 'red' && (
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3b1111]/60 px-2 py-0.5 text-[11px] font-medium text-[#ef4444]">
+                                                    <span className="h-1.5 w-1.5 rounded-full bg-[#ef4444]" />
+                                                    {row.status}
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td className="px-3 py-3 text-center">
+                                            <span
+                                                className={`inline-block rounded bg-[#1e1e22] px-2.5 py-0.5 font-mono font-bold ${getScoreColor(row.score)}`}
+                                            >
+                                                {row.score}
+                                            </span>
+                                        </td>
+                                        <td className="px-3 py-3">
+                                            <div className="flex items-center gap-3">
+                                                <span className="w-8 font-mono text-[11px] text-[#71717a]">
+                                                    {row.remediation}%
+                                                </span>
+                                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1e1e22]">
+                                                    <div
+                                                        className="h-full rounded-full bg-[#a78bfa]"
+                                                        style={{
+                                                            width: `${Math.min(100, Math.max(0, row.remediation))}%`,
+                                                        }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-3 py-3 text-right">
+                                            <Link
+                                                href={`/vulnerabilities?target_id=${row.id}`}
+                                                prefetch
+                                                className="inline-flex rounded p-1 text-[#71717a] transition-colors hover:bg-[#1e1e22] hover:text-[#fafafa]"
+                                            >
+                                                <span className="material-symbols-outlined text-[18px]">
+                                                    more_horiz
+                                                </span>
+                                            </Link>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -716,21 +614,22 @@ export default function GlobalPage() {
                     <div className="flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-[#34d399]" />
                         <span>
-                            Continuous Threat Exposure (CTEM) active across 5
-                            repositories
+                            Continuous Threat Exposure (CTEM) active across{' '}
+                            {summary.totalRepositories} targets
                         </span>
                     </div>
                     <div className="flex items-center gap-4">
                         <span>
                             Average Risk Score:{' '}
                             <strong className="text-[#fafafa]">
-                                59.4 / 100
+                                {summary.averageRiskScore.toFixed(1)} / 100
                             </strong>
                         </span>
                         <span>
                             Remediation Velocity:{' '}
                             <strong className="text-[#34d399]">
-                                +14% wk/wk
+                                {velocitySign}
+                                {summary.remediationVelocityPercent}% wk/wk
                             </strong>
                         </span>
                     </div>

@@ -1,81 +1,61 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
 import LayoutApp from '@/layouts/LayoutApp';
 
 type TargetStatus = 'verified' | 'pending' | 'unverified';
 type FilterTab = 'all' | 'verified' | 'action';
 
-interface TargetRow {
-    id: string;
+export interface TargetRow {
+    id: number;
+    name: string;
     address: string;
     subtitle: string;
     icon: string;
+    targetType: string;
+    environment: string;
     profile: string;
-    profileDot: string;
+    profileId: number | null;
     status: TargetStatus;
     addedBy: string;
     initial: string;
-    scanState?: 'idle' | 'starting' | 'running';
-    verifying?: boolean;
+    latestScanStatus?: string | null;
+    latestScanId?: number | null;
 }
 
-const INITIAL_TARGETS: TargetRow[] = [
-    {
-        id: 't1',
-        address: 'http://internal-api.local',
-        subtitle: '10.150.8.21 • LAN Endpoint',
-        icon: 'dns',
-        profile: 'Full OWASP Top 10',
-        profileDot: 'bg-[#a78bfa]',
-        status: 'verified',
-        addedBy: 'Cikal',
-        initial: 'C',
-        scanState: 'idle',
-    },
-    {
-        id: 't2',
-        address: 'https://staging-auth.corp',
-        subtitle: '172.16.4.12 • Keycloak SSO',
-        icon: 'cloud',
-        profile: 'API Security',
-        profileDot: 'bg-[#a78bfa]',
-        status: 'verified',
-        addedBy: 'Cikal',
-        initial: 'C',
-        scanState: 'idle',
-    },
-    {
-        id: 't3',
-        address: '10.150.12.44',
-        subtitle: 'VLAN 20 • Direct Node',
-        icon: 'hub',
-        profile: 'Lightweight',
-        profileDot: 'bg-[#71717a]',
-        status: 'pending',
-        addedBy: 'Cikal',
-        initial: 'C',
-    },
-    {
-        id: 't4',
-        address: 'http://internal-services.net',
-        subtitle: '192.168.1.80 • Core Service',
-        icon: 'domain_disabled',
-        profile: 'Full OWASP Top 10',
-        profileDot: 'bg-[#a78bfa]',
-        status: 'unverified',
-        addedBy: 'Cikal',
-        initial: 'C',
-    },
-];
+export interface ScanProfileOption {
+    id: number;
+    name: string;
+    zapScanPolicy: string;
+    maxDurationMinutes: number;
+    spiderEnabled: boolean;
+    activeScanEnabled: boolean;
+    owaspFocus: string[];
+}
 
-export default function ManagementPage() {
+export interface ManagementPageProps {
+    targets: TargetRow[];
+    scanProfiles: ScanProfileOption[];
+    latestJobMeta?: {
+        id: number;
+        status: string;
+        targetName: string;
+        updatedAt?: string | null;
+    } | null;
+}
+
+export default function ManagementPage({
+    targets,
+    scanProfiles,
+    latestJobMeta,
+}: ManagementPageProps) {
     const [targetInput, setTargetInput] = useState('');
     const [inputError, setInputError] = useState(false);
-    const [selectedProfile, setSelectedProfile] = useState(
-        'Full OWASP Top 10 2021',
+    const [selectedProfileId, setSelectedProfileId] = useState<string>(
+        scanProfiles[0] ? String(scanProfiles[0].id) : '',
     );
-    const [targets, setTargets] = useState<TargetRow[]>(INITIAL_TARGETS);
     const [activeTab, setActiveTab] = useState<FilterTab>('all');
+    const [busyId, setBusyId] = useState<number | null>(null);
+    const [submitting, setSubmitting] = useState(false);
 
     const handleAddTarget = () => {
         const val = targetInput.trim();
@@ -85,57 +65,60 @@ export default function ManagementPage() {
             return;
         }
 
-        const newRow: TargetRow = {
-            id: `t-${Date.now()}`,
-            address: val,
-            subtitle: 'Custom Ingress Target',
-            icon: 'vpn_lock',
-            profile: selectedProfile,
-            profileDot: 'bg-[#a78bfa]',
-            status: 'pending',
-            addedBy: 'Jane Doe',
-            initial: 'J',
-        };
-
-        setTargets((prev) => [newRow, ...prev]);
-        setTargetInput('');
-    };
-
-    const handleTriggerScan = (id: string) => {
-        setTargets((prev) =>
-            prev.map((t) => (t.id === id ? { ...t, scanState: 'starting' } : t)),
+        setSubmitting(true);
+        router.post(
+            '/targets',
+            {
+                address: val,
+                scan_profile_id: selectedProfileId
+                    ? Number(selectedProfileId)
+                    : null,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => setTargetInput(''),
+                onFinish: () => setSubmitting(false),
+            },
         );
-        setTimeout(() => {
-            setTargets((prev) =>
-                prev.map((t) =>
-                    t.id === id ? { ...t, scanState: 'running' } : t,
-                ),
-            );
-        }, 900);
     };
 
-    const handleTriggerVerify = (id: string) => {
-        setTargets((prev) =>
-            prev.map((t) => (t.id === id ? { ...t, verifying: true } : t)),
+    const handleTriggerScan = (row: TargetRow) => {
+        const profileId = row.profileId ?? scanProfiles[0]?.id;
+        if (!profileId) {
+            return;
+        }
+        setBusyId(row.id);
+        router.post(
+            '/scan-jobs',
+            {
+                target_id: row.id,
+                scan_profile_id: profileId,
+            },
+            {
+                preserveScroll: true,
+                onFinish: () => setBusyId(null),
+            },
         );
-        setTimeout(() => {
-            setTargets((prev) =>
-                prev.map((t) =>
-                    t.id === id
-                        ? {
-                              ...t,
-                              status: 'verified',
-                              verifying: false,
-                              scanState: 'idle',
-                          }
-                        : t,
-                ),
-            );
-        }, 1100);
     };
 
-    const handleRemove = (id: string) => {
-        setTargets((prev) => prev.filter((t) => t.id !== id));
+    const handleTriggerVerify = (id: number) => {
+        setBusyId(id);
+        router.patch(
+            `/targets/${id}/verify`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setBusyId(null),
+            },
+        );
+    };
+
+    const handleRemove = (id: number) => {
+        setBusyId(id);
+        router.delete(`/targets/${id}`, {
+            preserveScroll: true,
+            onFinish: () => setBusyId(null),
+        });
     };
 
     const verifiedCount = targets.filter((t) => t.status === 'verified').length;
@@ -168,7 +151,7 @@ export default function ManagementPage() {
                             Scope Enforcer
                         </span>
                         <span className="font-mono text-xs text-[#71717a]">
-                            PID-88219 // SEC-INTERNAL
+                            {targets.length} TARGETS // SEC-INTERNAL
                         </span>
                     </div>
                     <h1 className="text-2xl font-bold tracking-tight text-[#fafafa] lg:text-3xl">
@@ -254,30 +237,35 @@ export default function ManagementPage() {
                                     </label>
                                     <div className="relative">
                                         <select
-                                            value={selectedProfile}
+                                            value={selectedProfileId}
                                             onChange={(e) =>
-                                                setSelectedProfile(
+                                                setSelectedProfileId(
                                                     e.target.value,
                                                 )
                                             }
                                             className="h-11 w-full cursor-pointer appearance-none rounded-lg bg-[#09090b] px-3.5 pr-10 text-sm text-[#fafafa] transition-colors outline-none focus:bg-[#18181b]"
                                         >
-                                            <option value="Full OWASP Top 10 2021">
-                                                Full OWASP Top 10 2021
-                                                (Injection, Broken Auth, SSRF)
-                                            </option>
-                                            <option value="API Security">
-                                                OWASP API Security Top 10 (BOLA,
-                                                Rate Limit, Auth Flaws)
-                                            </option>
-                                            <option value="Lightweight">
-                                                Lightweight Surface Discovery
-                                                (Fast Recon &amp; Ports)
-                                            </option>
-                                            <option value="Compliance Baseline">
-                                                Internal PCI-DSS / ISO27001
-                                                Baseline
-                                            </option>
+                                            {scanProfiles.length === 0 ? (
+                                                <option value="">
+                                                    No scan profiles available
+                                                </option>
+                                            ) : (
+                                                scanProfiles.map((profile) => (
+                                                    <option
+                                                        key={profile.id}
+                                                        value={String(
+                                                            profile.id,
+                                                        )}
+                                                    >
+                                                        {profile.name} (
+                                                        {
+                                                            profile.maxDurationMinutes
+                                                        }{' '}
+                                                        mins •{' '}
+                                                        {profile.zapScanPolicy})
+                                                    </option>
+                                                ))
+                                            )}
                                         </select>
                                         <span className="material-symbols-outlined pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[20px] text-[#a1a1aa]">
                                             unfold_more
@@ -287,12 +275,17 @@ export default function ManagementPage() {
                                 <div className="flex items-end sm:col-span-4">
                                     <button
                                         type="submit"
-                                        className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#a78bfa] text-sm font-medium text-[#0a0012] shadow-sm transition-all hover:brightness-110 active:brightness-95"
+                                        disabled={submitting}
+                                        className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#a78bfa] text-sm font-medium text-[#0a0012] shadow-sm transition-all hover:brightness-110 active:brightness-95 disabled:opacity-60"
                                     >
                                         <span className="material-symbols-outlined text-[18px]">
-                                            play_arrow
+                                            add_circle
                                         </span>
-                                        <span>Start Scan</span>
+                                        <span>
+                                            {submitting
+                                                ? 'Registering...'
+                                                : 'Register Target'}
+                                        </span>
                                     </button>
                                 </div>
                             </div>
@@ -405,11 +398,11 @@ export default function ManagementPage() {
                     <div className="mt-6 flex items-center justify-between pt-3 font-mono text-[11px] text-[#71717a]">
                         <span>Aegis Policy #84-B</span>
                         <Link
-                            href="/report"
+                            href="/reports"
                             prefetch
                             className="flex items-center gap-1 text-[#a78bfa] hover:underline"
                         >
-                            Docs{' '}
+                            Reports{' '}
                             <span className="material-symbols-outlined text-[12px]">
                                 open_in_new
                             </span>
@@ -431,8 +424,7 @@ export default function ManagementPage() {
                             </h2>
                         </div>
                         <p className="mt-0.5 text-xs text-[#a1a1aa]">
-                            {targets.length} active targets registered in
-                            default cluster
+                            {targets.length} targets registered in database
                         </p>
                     </div>
 
@@ -489,166 +481,183 @@ export default function ManagementPage() {
                             </tr>
                         </thead>
                         <tbody className="divide-y-0 text-sm">
-                            {filteredTargets.map((row) => (
-                                <tr
-                                    key={row.id}
-                                    className="group transition-colors hover:bg-[#18181b]/40"
-                                >
-                                    <td className="px-6 py-4">
-                                        <div className="flex min-w-0 items-center gap-3">
-                                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1e1e22] text-[#a1a1aa]">
-                                                <span className="material-symbols-outlined text-[18px]">
-                                                    {row.icon}
-                                                </span>
-                                            </div>
-                                            <div className="flex min-w-0 flex-col">
-                                                <span className="truncate font-mono text-xs font-medium text-[#fafafa] sm:text-sm">
-                                                    {row.address}
-                                                </span>
-                                                <span className="font-mono text-[10px] text-[#71717a]">
-                                                    {row.subtitle}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 text-xs text-[#a1a1aa]">
-                                        <div className="flex items-center gap-1.5">
-                                            <span
-                                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${row.profileDot}`}
-                                            />
-                                            <span className="truncate">
-                                                {row.profile}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        {row.status === 'verified' && (
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#065f46]/30 px-2.5 py-1 text-xs font-medium text-[#34d399]">
-                                                <span className="material-symbols-outlined text-[14px]">
-                                                    check_circle
-                                                </span>
-                                                <span>Verified</span>
-                                            </span>
-                                        )}
-                                        {row.status === 'pending' && (
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1e1e22] px-2.5 py-1 text-xs font-medium text-[#a1a1aa]">
-                                                <span className="material-symbols-outlined text-[14px] text-[#a78bfa]">
-                                                    hourglass_bottom
-                                                </span>
-                                                <span>Pending</span>
-                                            </span>
-                                        )}
-                                        {row.status === 'unverified' && (
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3b1111] px-2.5 py-1 text-xs font-medium text-[#fca5a5]">
-                                                <span className="material-symbols-outlined text-[14px]">
-                                                    error_outline
-                                                </span>
-                                                <span>Unverified</span>
-                                            </span>
-                                        )}
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <div className="flex items-center gap-2">
-                                            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1e1e22] text-[10px] font-bold text-[#fafafa]">
-                                                {row.initial}
-                                            </div>
-                                            <span className="text-xs font-medium text-[#fafafa]">
-                                                {row.addedBy}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 text-right">
-                                        <div className="inline-flex items-center justify-end gap-2">
-                                            {row.status === 'verified' ? (
-                                                <button
-                                                    type="button"
-                                                    disabled={
-                                                        row.scanState ===
-                                                            'starting' ||
-                                                        row.scanState ===
-                                                            'running'
-                                                    }
-                                                    onClick={() =>
-                                                        handleTriggerScan(
-                                                            row.id,
-                                                        )
-                                                    }
-                                                    className={`flex cursor-pointer items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold shadow-sm transition-all ${
-                                                        row.scanState ===
-                                                        'running'
-                                                            ? 'bg-[#34d399] text-[#001a12]'
-                                                            : 'bg-[#a78bfa] text-[#0a0012] hover:brightness-110 active:brightness-95'
-                                                    }`}
-                                                >
-                                                    <span
-                                                        className={`material-symbols-outlined text-[14px] ${
-                                                            row.scanState ===
-                                                            'starting'
-                                                                ? 'animate-spin'
-                                                                : ''
-                                                        }`}
-                                                    >
-                                                        {row.scanState ===
-                                                        'starting'
-                                                            ? 'sync'
-                                                            : row.scanState ===
-                                                                'running'
-                                                              ? 'check'
-                                                              : 'radar'}
-                                                    </span>
-                                                    <span>
-                                                        {row.scanState ===
-                                                        'starting'
-                                                            ? 'Starting...'
-                                                            : row.scanState ===
-                                                                'running'
-                                                              ? 'Running'
-                                                              : 'Scan'}
-                                                    </span>
-                                                </button>
-                                            ) : (
-                                                <button
-                                                    type="button"
-                                                    disabled={row.verifying}
-                                                    onClick={() =>
-                                                        handleTriggerVerify(
-                                                            row.id,
-                                                        )
-                                                    }
-                                                    className="flex cursor-pointer items-center gap-1 rounded-md bg-[#7c3aed] px-3 py-1.5 text-xs font-semibold text-[#ede9fe] shadow-sm transition-all hover:brightness-110 active:brightness-95"
-                                                >
-                                                    <span
-                                                        className={`material-symbols-outlined text-[14px] ${
-                                                            row.verifying
-                                                                ? 'animate-spin'
-                                                                : ''
-                                                        }`}
-                                                    >
-                                                        {row.verifying
-                                                            ? 'refresh'
-                                                            : 'task_alt'}
-                                                    </span>
-                                                    <span>
-                                                        {row.verifying
-                                                            ? 'Checking DNS...'
-                                                            : 'Verify'}
-                                                    </span>
-                                                </button>
-                                            )}
-
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    handleRemove(row.id)
-                                                }
-                                                className="cursor-pointer rounded px-2 py-1.5 text-xs text-[#ef4444] transition-colors hover:bg-[#3b1111]/40 hover:text-[#fca5a5]"
-                                            >
-                                                Delete
-                                            </button>
-                                        </div>
+                            {filteredTargets.length === 0 ? (
+                                <tr>
+                                    <td
+                                        colSpan={5}
+                                        className="px-6 py-8 text-center font-mono text-xs text-[#71717a]"
+                                    >
+                                        No targets found in database.
                                     </td>
                                 </tr>
-                            ))}
+                            ) : (
+                                filteredTargets.map((row) => {
+                                    const isScanning =
+                                        row.latestScanStatus === 'running' ||
+                                        row.latestScanStatus === 'queued';
+                                    const isBusy = busyId === row.id;
+
+                                    return (
+                                        <tr
+                                            key={row.id}
+                                            className="group transition-colors hover:bg-[#18181b]/40"
+                                        >
+                                            <td className="px-6 py-4">
+                                                <div className="flex min-w-0 items-center gap-3">
+                                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1e1e22] text-[#a1a1aa]">
+                                                        <span className="material-symbols-outlined text-[18px]">
+                                                            {row.icon}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex min-w-0 flex-col">
+                                                        <span className="truncate font-mono text-xs font-medium text-[#fafafa] sm:text-sm">
+                                                            {row.name} —{' '}
+                                                            {row.address}
+                                                        </span>
+                                                        <span className="truncate font-mono text-[10px] text-[#71717a]">
+                                                            {row.subtitle}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 text-xs text-[#a1a1aa]">
+                                                <div className="flex items-center gap-1.5">
+                                                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#a78bfa]" />
+                                                    <span className="truncate">
+                                                        {row.profile}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                {row.status === 'verified' && (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#065f46]/30 px-2.5 py-1 text-xs font-medium text-[#34d399]">
+                                                        <span className="material-symbols-outlined text-[14px]">
+                                                            check_circle
+                                                        </span>
+                                                        <span>Verified</span>
+                                                    </span>
+                                                )}
+                                                {row.status === 'pending' && (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1e1e22] px-2.5 py-1 text-xs font-medium text-[#a1a1aa]">
+                                                        <span className="material-symbols-outlined text-[14px] text-[#a78bfa]">
+                                                            hourglass_bottom
+                                                        </span>
+                                                        <span>Pending</span>
+                                                    </span>
+                                                )}
+                                                {row.status ===
+                                                    'unverified' && (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3b1111] px-2.5 py-1 text-xs font-medium text-[#fca5a5]">
+                                                        <span className="material-symbols-outlined text-[14px]">
+                                                            error_outline
+                                                        </span>
+                                                        <span>Unverified</span>
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1e1e22] text-[10px] font-bold text-[#fafafa]">
+                                                        {row.initial}
+                                                    </div>
+                                                    <span className="text-xs font-medium text-[#fafafa]">
+                                                        {row.addedBy}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <div className="inline-flex items-center justify-end gap-2">
+                                                    {row.status ===
+                                                    'verified' ? (
+                                                        <button
+                                                            type="button"
+                                                            disabled={
+                                                                isBusy ||
+                                                                isScanning ||
+                                                                scanProfiles.length ===
+                                                                    0
+                                                            }
+                                                            onClick={() =>
+                                                                handleTriggerScan(
+                                                                    row,
+                                                                )
+                                                            }
+                                                            className={`flex cursor-pointer items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold shadow-sm transition-all disabled:opacity-70 ${
+                                                                isScanning
+                                                                    ? 'bg-[#34d399] text-[#001a12]'
+                                                                    : 'bg-[#a78bfa] text-[#0a0012] hover:brightness-110 active:brightness-95'
+                                                            }`}
+                                                        >
+                                                            <span
+                                                                className={`material-symbols-outlined text-[14px] ${
+                                                                    isBusy
+                                                                        ? 'animate-spin'
+                                                                        : ''
+                                                                }`}
+                                                            >
+                                                                {isBusy
+                                                                    ? 'sync'
+                                                                    : isScanning
+                                                                      ? 'check'
+                                                                      : 'radar'}
+                                                            </span>
+                                                            <span>
+                                                                {isBusy
+                                                                    ? 'Starting...'
+                                                                    : isScanning
+                                                                      ? row.latestScanStatus ===
+                                                                        'queued'
+                                                                          ? 'Queued'
+                                                                          : 'Running'
+                                                                      : 'Scan'}
+                                                            </span>
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            type="button"
+                                                            disabled={isBusy}
+                                                            onClick={() =>
+                                                                handleTriggerVerify(
+                                                                    row.id,
+                                                                )
+                                                            }
+                                                            className="flex cursor-pointer items-center gap-1 rounded-md bg-[#7c3aed] px-3 py-1.5 text-xs font-semibold text-[#ede9fe] shadow-sm transition-all hover:brightness-110 active:brightness-95 disabled:opacity-60"
+                                                        >
+                                                            <span
+                                                                className={`material-symbols-outlined text-[14px] ${
+                                                                    isBusy
+                                                                        ? 'animate-spin'
+                                                                        : ''
+                                                                }`}
+                                                            >
+                                                                {isBusy
+                                                                    ? 'refresh'
+                                                                    : 'task_alt'}
+                                                            </span>
+                                                            <span>
+                                                                {isBusy
+                                                                    ? 'Verifying...'
+                                                                    : 'Verify'}
+                                                            </span>
+                                                        </button>
+                                                    )}
+
+                                                    <button
+                                                        type="button"
+                                                        disabled={isBusy}
+                                                        onClick={() =>
+                                                            handleRemove(row.id)
+                                                        }
+                                                        className="cursor-pointer rounded px-2 py-1.5 text-xs text-[#ef4444] transition-colors hover:bg-[#3b1111]/40 hover:text-[#fca5a5] disabled:opacity-50"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -665,34 +674,20 @@ export default function ManagementPage() {
                         </span>
                         <span className="text-[#71717a]">•</span>
                         <span>
-                            Gateway Ping:{' '}
-                            <span className="text-[#34d399]">1.2ms</span>
+                            Profiles Loaded:{' '}
+                            <span className="text-[#34d399]">
+                                {scanProfiles.length}
+                            </span>
                         </span>
                     </div>
                     <div className="flex items-center gap-3 font-mono text-xs text-[#71717a]">
-                        <span className="text-[11px] tracking-wider uppercase">
-                            Load History
-                        </span>
-                        <div className="flex h-6 w-24 items-center">
-                            <svg
-                                className="h-full w-full text-[#a78bfa]"
-                                fill="none"
-                                viewBox="0 0 100 24"
-                            >
-                                <path
-                                    d="M0 18 L15 16 L30 19 L45 8 L60 14 L75 5 L90 11 L100 7"
-                                    stroke="currentColor"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth="2"
-                                />
-                                <path
-                                    d="M0 18 L15 16 L30 19 L45 8 L60 14 L75 5 L90 11 L100 7 V24 H0 Z"
-                                    fill="currentColor"
-                                    fillOpacity="0.1"
-                                />
-                            </svg>
-                        </div>
+                        <Link
+                            href="/scan-jobs"
+                            prefetch
+                            className="text-[11px] tracking-wider text-[#a78bfa] uppercase hover:underline"
+                        >
+                            Open Scan Center →
+                        </Link>
                     </div>
                 </div>
             </div>
@@ -702,18 +697,27 @@ export default function ManagementPage() {
                 <div className="flex items-center gap-3">
                     <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#34d399]" />
                     <span className="font-mono text-xs text-[#fafafa]">
-                        [DAEMON 10:44:02 UTC] Internal scanner listening on
-                        interface{' '}
-                        <code className="text-[#a78bfa]">
-                            eth0_sec (10.150.0.1)
-                        </code>
+                        {latestJobMeta ? (
+                            <>
+                                [JOB #{latestJobMeta.id} •{' '}
+                                {latestJobMeta.status.toUpperCase()}] Target{' '}
+                                <code className="text-[#a78bfa]">
+                                    {latestJobMeta.targetName}
+                                </code>{' '}
+                                {latestJobMeta.updatedAt
+                                    ? `(${latestJobMeta.updatedAt})`
+                                    : ''}
+                            </>
+                        ) : (
+                            'Internal scanner ready. No scan jobs recorded yet.'
+                        )}
                     </span>
                 </div>
                 <div className="flex items-center gap-1.5 self-end font-mono text-[11px] text-[#71717a] sm:self-auto">
                     <span className="material-symbols-outlined text-[14px]">
                         tune
                     </span>
-                    <span>Engine: OWASP-ZAP / Nuclei Core v3</span>
+                    <span>Engine: OWASP-ZAP / Nuclei Core</span>
                 </div>
             </div>
         </div>

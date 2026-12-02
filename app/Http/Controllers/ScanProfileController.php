@@ -2,17 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ScanProfile;
-use Inertia\Inertia;
+use Inertia\Response;
 
 class ScanProfileController extends Controller
 {
-    public function index()
+    public function index(ScanJobController $scanJobController): Response
     {
-        $scanProfiles = ScanProfile::all();
-
-        return Inertia::render('ScanProfiles/Index', [
-            'scanProfiles' => $scanProfiles
-        ]);
+        return $scanJobController->index();
     }
 }
