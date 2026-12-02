@@ -1,519 +1,540 @@
 <!DOCTYPE html>
 
-<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode: "class", theme: {extend: {colors: {"outline-variant": "#27272a", surface: "#0c0c0f", "surface-container-high": "#18181b", "on-secondary-fixed": "#18181b", outline: "#52525b", "tertiary-fixed-dim": "#6ee7b7", "secondary-fixed-dim": "#71717a", "on-surface": "#fafafa", "tertiary-fixed": "#bbf7d0", error: "#ef4444", "surface-tint": "#a78bfa", tertiary: "#34d399", "on-surface-variant": "#a1a1aa", "surface-dim": "#0c0c0f", "on-primary": "#0a0012", "on-secondary-fixed-variant": "#3f3f46", "on-background": "#fafafa", "on-tertiary-fixed": "#003318", "inverse-primary": "#5b21b6", secondary: "#71717a", "surface-container-low": "#0f0f12", "on-tertiary": "#001a12", "secondary-fixed": "#a1a1aa", "surface-container-highest": "#1e1e22", "on-secondary-container": "#a1a1aa", "on-error": "#1a0000", "inverse-on-surface": "#09090b", "primary-container": "#7c3aed", "on-secondary": "#09090b", "surface-container": "#121215", "on-tertiary-container": "#bbf7d0", "secondary-container": "#27272a", "primary-fixed-dim": "#c4b5fd", "inverse-surface": "#fafafa", "on-primary-fixed-variant": "#5b21b6", "on-primary-container": "#ede9fe", primary: "#a78bfa", "on-primary-fixed": "#2e1065", "surface-container-lowest": "#09090b", "primary-fixed": "#ede9fe", "on-tertiary-fixed-variant": "#047857", "tertiary-container": "#065f46", "surface-variant": "#18181b", "on-error-container": "#fca5a5", "surface-bright": "#18181b", "error-container": "#3b1111", background: "#09090b"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {"gutter-desktop": "1.5rem", "space-md": "0.75rem", "margin-desktop": "2rem", "space-xl": "1.5rem", "space-sm": "0.5rem", gutter: "1rem", "space-lg": "1rem", margin: "1rem", "space-xs": "0.25rem"}, fontFamily: {"headline-xl": ["Hanken Grotesk"], "headline-lg": ["Hanken Grotesk"], "body-sm": ["Inter"], "label-code-sm": ["JetBrains Mono"], "headline-md": ["Hanken Grotesk"], "label-code-lg": ["JetBrains Mono"], "body-md": ["Inter"], caption: ["Inter"], "body-lg": ["Inter"], "headline-xl-mobile": ["Hanken Grotesk"], headline: ["Geist"], display: ["Geist"], body: ["Geist"], label: ["Geist"]}, fontSize: {"headline-xl": ["30px", {lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "700"}], "headline-lg": ["22px", {lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "600"}], "body-sm": ["12px", {lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "400"}], "label-code-sm": ["11px", {lineHeight: "14px", letterSpacing: "0em", fontWeight: "500"}], "headline-md": ["18px", {lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600"}], "label-code-lg": ["13px", {lineHeight: "18px", letterSpacing: "-0.01em", fontWeight: "500"}], "body-md": ["13px", {lineHeight: "18px", letterSpacing: "0em", fontWeight: "400"}], caption: ["11px", {lineHeight: "14px", letterSpacing: "0.02em", fontWeight: "500"}], "body-lg": ["15px", {lineHeight: "22px", letterSpacing: "0em", fontWeight: "400"}], "headline-xl-mobile": ["24px", {lineHeight: "32px", letterSpacing: "-0.015em", fontWeight: "700"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 bottom-0 w-[260px] bg-surface-container-lowest border-r border-outline-variant/30 z-50 flex flex-col justify-between select-none shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center gap-space-sm border-b border-outline-variant/20"><img alt="AegisSec Brand Mark" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCvvXXcWs6CKbFwLT1QnTRs6vBKNcZJHvbvVmIJYLKn2kjQWyEaD9Et2JNEnF5K7p6K0Pj98gf_hSR3Scu_an-Av7PslwnrjmS_XSk_bOjO7KYIA0JIWlSkI7NWug1SBbNvEcEBTXkipcPFkSCyMaXHutRV6XoXv2-VwpEiqkxHC4SX1K3Uo1gwexy3wrepBd8HikOfg5zHWbUxjACG7aAKq0Eg_uMhJezIFjY1e25u"/><div class="flex flex-col min-w-0"><span class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface truncate">AegisSec</span><span class="font-label-code-sm text-label-code-sm text-on-surface-variant uppercase tracking-wider">Pentest Guard</span></div></div><div class="px-space-md py-space-sm"><div class="px-space-sm py-space-xs mb-space-xs font-label-code-sm text-label-code-sm font-semibold text-outline uppercase tracking-wider">SecOps Matrix</div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-sm"><a class="group flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="dashboard" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-body-md text-body-md">Dashboard</span></div><span class="font-label-code-sm text-label-code-sm px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">v3</span></a><a aria-current="page" class="group flex items-center justify-between px-space-md py-2.5 rounded-lg transition-all bg-primary-container text-on-primary font-semibold shadow-sm" data-path="targets" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">crisis_alert</span><span class="font-body-md text-body-md">Targets</span></div></a><a class="group flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="scan-center" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">radar</span><span class="font-body-md text-body-md">Scan Center</span></div><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span></a><a class="group flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="vulnerabilities" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">pest_control</span><span class="font-body-md text-body-md">Vulnerabilities</span></div><span class="font-label-code-sm text-label-code-sm font-semibold px-2 py-0.5 rounded-full bg-error-container text-error border border-error/20">24</span></a><a class="group flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="reports" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">assessment</span><span class="font-body-md text-body-md">Reports</span></div></a></nav></div></div><div class="p-space-md border-t border-outline-variant/20 bg-surface-container-low/40 flex flex-col gap-space-sm"><div class="p-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/30 flex flex-col gap-1.5"><div class="flex items-center justify-between"><span class="flex items-center gap-1 font-label-code-sm text-label-code-sm font-semibold text-on-surface"><span class="material-symbols-outlined text-[16px] text-tertiary-container">lock</span>Allowlist CIDR</span><span class="font-label-code-sm text-[10px] px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface font-semibold">ENFORCED</span></div><span class="font-label-code-sm text-[10px] text-on-surface-variant">Strict VPC boundary locked</span></div><div class="flex items-center justify-between px-1 text-on-surface-variant"><div class="flex items-center gap-2"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span></span><span class="font-label-code-sm text-label-code-sm text-on-surface">Engine v4.12 Online</span></div></div><div class="pt-1 flex items-center justify-between border-t border-outline-variant/20 px-1"><a class="font-caption text-caption text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1" href="#"><span class="material-symbols-outlined text-[14px]">menu_book</span>API Docs</a><a class="font-caption text-caption text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1" href="#"><span class="material-symbols-outlined text-[14px]">help</span>Support</a></div></div></aside><div class="pl-[260px]"><header class="fixed top-0 left-[260px] right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/30 z-40 px-space-lg flex items-center justify-between shadow-[0_1px_6px_rgba(0,0,0,0.03)]"><div class="flex items-center gap-space-md min-w-0"><div class="flex items-center gap-2"><span class="font-headline-md text-headline-md font-semibold text-on-surface">AegisSec Pentest Guard</span><span class="font-label-code-sm text-label-code-sm px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-semibold">v3.4-Enterprise</span></div><div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-low border border-outline-variant/40"><span class="w-2 h-2 rounded-full bg-tertiary-container"></span><span class="font-label-code-sm text-label-code-sm text-on-surface-variant">Internal Network Boundary Active - 0 External Leaks</span></div></div><div class="flex items-center gap-space-md"><div class="relative flex items-center"><div class="flex items-center gap-2 px-space-md py-1.5 bg-surface-container-lowest border border-outline-variant/40 rounded-lg shadow-sm cursor-pointer hover:bg-surface-container-low transition-colors"><span class="material-symbols-outlined text-[18px] text-tertiary">account_tree</span><div class="flex flex-col text-left"><span class="font-caption text-[10px] text-on-surface-variant uppercase tracking-wider leading-none">Active Project</span><span class="font-body-md text-body-md font-semibold text-on-surface truncate max-w-[210px]">Core Banking API Gateway (v2.8-prod)</span></div><span class="material-symbols-outlined text-[18px] text-on-surface-variant ml-1">expand_more</span></div></div><div class="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant/40"><span class="material-symbols-outlined text-[16px] text-on-surface-variant">shield_person</span><span class="font-label-code-sm text-label-code-sm font-semibold text-on-surface">Role: Security Lead</span><span class="material-symbols-outlined text-[14px] text-on-surface-variant cursor-pointer">arrow_drop_down</span></div><div class="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-low border border-outline-variant/30"><span class="material-symbols-outlined text-[16px] text-outline">router</span><span class="font-label-code-sm text-label-code-sm text-on-surface-variant">Internal VPC: 10.240.0.0/16</span></div><div class="relative flex items-center justify-center p-2 rounded-lg hover:bg-surface-container-high transition-colors cursor-pointer text-on-surface-variant"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-error text-on-error font-label-code-sm text-[10px] font-bold ring-2 ring-surface-container-lowest">3</span></div><div class="h-6 w-px bg-outline-variant/40"></div><div class="flex items-center gap-2.5 pl-1 cursor-pointer"><div class="text-right hidden sm:flex flex-col"><span class="font-body-md text-body-md font-semibold text-on-surface leading-tight">Marcus Vance</span><span class="font-caption text-caption text-on-surface-variant leading-none">SecOps Principal</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm ring-1 ring-primary/20"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
-<div class="p-space-lg lg:p-margin-desktop flex flex-col gap-space-xl">
-<!-- Header Block -->
-<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
-<div class="flex flex-col">
-<div class="flex items-center gap-space-xs font-label-code-sm text-label-code-sm text-tertiary font-semibold uppercase tracking-wider">
-<span class="material-symbols-outlined text-[15px]">verified_user</span>
-<span>Access Control Layer • Zero Trust Perimeter</span>
-</div>
-<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mt-1">
-          Target Scope Management &amp; Allowlist Controls
-        </h1>
-<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-          Define and manage verified internal target boundaries. External domain scanning is strictly isolated and restricted.
-        </p>
-</div>
-<!-- Quick Metrics Strip -->
-<div class="flex items-center gap-space-sm bg-surface-container-lowest p-1.5 rounded-lg shadow-sm">
-<div class="flex items-center gap-2 px-space-md py-1 rounded bg-surface-container-low">
-<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-<span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">28 In-Scope Hosts</span>
-</div>
-<div class="flex items-center gap-1.5 px-space-md py-1 rounded bg-surface-container-low text-tertiary">
-<span class="material-symbols-outlined text-[16px]">lock</span>
-<span class="font-label-code-sm text-label-code-sm font-semibold">100% RFC-1918 Bound</span>
-</div>
-</div>
-</div>
-<!-- 1. Strict Scope Policy Callout Banner -->
-<section class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-space-lg shadow-sm">
-<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary"></div>
-<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
-<div class="flex items-start gap-space-md">
-<div class="p-2.5 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[24px]">gshield</span>
-</div>
-<div class="flex flex-col">
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {"darkMode":"class","theme":{"extend":{"colors":{"tertiary-fixed-dim":"#6ee7b7","on-primary-fixed":"#2e1065","error-container":"#3b1111","on-secondary-container":"#a1a1aa","inverse-on-surface":"#09090b","surface-container-lowest":"#09090b","on-tertiary":"#001a12","on-primary":"#0a0012","background":"#09090b","surface-variant":"#18181b","surface-container-highest":"#1e1e22","surface-tint":"#a78bfa","outline-variant":"#27272a","inverse-primary":"#5b21b6","on-primary-fixed-variant":"#5b21b6","on-tertiary-fixed":"#003318","inverse-surface":"#fafafa","secondary-fixed-dim":"#71717a","on-secondary-fixed":"#18181b","error":"#ef4444","tertiary":"#34d399","outline":"#52525b","primary-container":"#7c3aed","on-error-container":"#fca5a5","tertiary-fixed":"#bbf7d0","on-primary-container":"#ede9fe","primary-fixed":"#ede9fe","surface":"#0c0c0f","surface-container":"#121215","primary-fixed-dim":"#c4b5fd","on-error":"#1a0000","surface-bright":"#18181b","surface-dim":"#0c0c0f","on-background":"#fafafa","on-surface":"#fafafa","secondary":"#71717a","secondary-fixed":"#a1a1aa","on-tertiary-fixed-variant":"#047857","surface-container-high":"#18181b","surface-container-low":"#0f0f12","on-tertiary-container":"#bbf7d0","tertiary-container":"#065f46","primary":"#a78bfa","on-secondary-fixed-variant":"#3f3f46","on-secondary":"#09090b","on-surface-variant":"#a1a1aa","secondary-container":"#27272a"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{},"fontFamily":{"headline":["Geist"],"display":["Geist"],"body":["Geist"],"label":["Geist"]},"fontSize":{}}}}</script></head><body class="bg-background font-body text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-6 flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container"><span class="material-symbols-outlined text-[20px]">security</span></div><div class="flex flex-col"><span class="font-headline font-bold text-base tracking-tight text-on-surface leading-none">PentestHub</span><span class="text-[11px] font-label text-tertiary tracking-wider uppercase mt-1">AegisSec v2.4</span></div></div><nav class="flex flex-col gap-1 px-3 mt-4" data-active-classes="bg-surface-container-high text-primary font-semibold"><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a><a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors bg-surface-container-high text-primary font-semibold" data-path="targets" href="#"><span class="material-symbols-outlined text-[20px]">hub</span><span>Targets</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="scan-center" href="#"><span class="material-symbols-outlined text-[20px]">radar</span><span>Scan Center</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="vulnerabilities" href="#"><span class="material-symbols-outlined text-[20px]">bug_report</span><span>Vulnerabilities</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="reports" href="#"><span class="material-symbols-outlined text-[20px]">description</span><span>Reports</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a></nav></div><div class="p-4 m-3 rounded-lg bg-surface-container"><div class="flex items-center justify-between mb-2"><span class="text-[11px] font-label font-medium uppercase tracking-wider text-on-surface-variant">Target Scope</span><span class="text-[11px] font-label font-medium text-tertiary">Active</span></div><div class="w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden mb-2"><div class="bg-tertiary h-full w-3/4 rounded-full"></div></div><p class="text-[11px] text-on-surface-variant font-label">18 of 24 assets validated</p></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 px-8 flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-3 flex-1 max-w-md"><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-9 pl-9 pr-4 text-xs bg-surface-container text-on-surface rounded-lg placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Search target, vulnerability, or project..." type="text"/></div></div><div class="flex items-center gap-6"><div class="hidden xl:flex items-center gap-2 px-3 py-1 rounded bg-surface-container-low text-xs font-mono"><span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span><span class="text-on-surface">10.150.0.1</span><span class="text-secondary">•</span><span class="text-on-surface-variant">RFC-1918 Enforced</span></div><button class="relative p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span></button><div class="flex items-center gap-3 pl-3"><div class="text-right hidden sm:block"><div class="text-xs font-medium text-on-surface leading-tight">Jane Doe</div><div class="text-[11px] text-secondary font-label leading-tight">Security Lead</div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 px-8 bg-background min-h-screen"><div class="flex flex-col w-full pb-16 space-y-8">
+<!-- Title & Context Meta -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-4">
+<div class="space-y-1.5">
 <div class="flex items-center gap-2">
-<span class="font-headline-md text-[15px] font-semibold text-on-surface">Internal Scope Enforcement Active</span>
-<span class="font-label-code-sm text-[10px] px-2 py-0.5 rounded bg-surface-container-high text-primary font-bold tracking-wide">AUTO-DROP ENGINE ON</span>
+<span class="text-[11px] font-label font-bold tracking-widest text-primary uppercase bg-surface-container-high px-2 py-0.5 rounded">Scope Enforcer</span>
+<span class="text-xs text-secondary font-mono">PID-88219 // SEC-INTERNAL</span>
 </div>
-<p class="font-body-md text-body-md text-on-surface-variant mt-1 leading-relaxed max-w-4xl">
-              Only RFC 1918 private subnets (<span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">10.0.0.0/8</span>, <span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">172.16.0.0/12</span>, <span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">192.168.0.0/16</span>) and verified <span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">*.corp.internal</span> / <span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">*.corp.local</span> domains are permitted. Any external public FQDN or egress attempt will be automatically rejected by the packet governor.
-            </p>
+<h1 class="text-2xl lg:text-3xl font-headline font-bold text-on-surface tracking-tight">Internal Penetration Testing Target Management</h1>
+<p class="text-sm text-on-surface-variant max-w-3xl">
+        Define and manage verified internal target boundaries. External domain scanning is strictly blocked.
+      </p>
 </div>
-</div>
-<div class="flex items-center gap-2 self-start lg:self-center shrink-0">
+<div class="flex items-center gap-3 self-start md:self-auto bg-surface-container px-3 py-2 rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-tertiary text-[20px]">verified_user</span>
 <div class="flex flex-col text-right">
-<span class="font-caption text-caption text-on-surface-variant">Boundary Auditor</span>
-<span class="font-label-code-sm text-label-code-sm font-semibold text-on-surface">gw-ipsec-04.corp</span>
-</div>
-<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
-<span class="material-symbols-outlined text-[18px]">verified</span>
+<span class="text-[11px] font-mono text-tertiary uppercase tracking-wider font-semibold">Strict Boundary Active</span>
+<span class="text-[10px] text-on-surface-variant font-mono">RFC-1918 Guard: STRICT</span>
 </div>
 </div>
 </div>
-</section>
-<!-- 2. 'Add Target' Card Form -->
-<section class="bg-surface-container-lowest rounded-xl p-space-lg lg:p-space-xl shadow-sm flex flex-col gap-space-lg">
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-space-sm">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[20px] text-primary">add_moderator</span>
-<span class="font-headline-md text-headline-md text-on-surface font-semibold">Register New In-Scope Target</span>
+<!-- Top Configuration Split Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+<!-- Left Card: Add New Target Form (8 cols) -->
+<div class="lg:col-span-8 bg-surface-container rounded-xl p-6 lg:p-7 flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="absolute -right-16 -top-16 w-56 h-56 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
+<div>
+<div class="flex flex-wrap items-baseline justify-between gap-2 pb-5">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[22px]">add_moderator</span>
+<h2 class="text-lg font-headline font-semibold text-on-surface">Add New Target</h2>
 </div>
-<!-- Toggle Pills -->
-<div class="inline-flex p-1 bg-surface-container-low rounded-lg" id="targetTypeToggle">
-<button class="px-3 py-1 rounded text-body-sm font-label-code-sm font-semibold bg-surface-container-lowest text-primary shadow-sm transition-all flex items-center gap-1.5" data-type="web" type="button">
-<span class="material-symbols-outlined text-[15px]">language</span>
-<span>Web Application URL</span>
-</button>
-<button class="px-3 py-1 rounded text-body-sm font-label-code-sm font-semibold text-on-surface-variant hover:text-on-surface transition-all flex items-center gap-1.5" data-type="api" type="button">
-<span class="material-symbols-outlined text-[15px]">api</span>
-<span>REST / GraphQL API Endpoint</span>
-</button>
+<span class="text-[11px] font-mono text-secondary bg-surface-container-lowest px-2.5 py-1 rounded">
+            Subnet restriction: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16
+          </span>
 </div>
-</div>
-<!-- Input Grid -->
-<form class="grid grid-cols-1 md:grid-cols-12 gap-space-md" onsubmit="event.preventDefault();">
-<!-- Target Name -->
-<div class="md:col-span-4 flex flex-col gap-1.5">
-<label class="font-caption text-caption uppercase text-on-surface-variant tracking-wider font-semibold">Target Identifier / Service</label>
-<div class="relative flex items-center">
-<input class="w-full h-9 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:bg-surface-container-low transition-colors outline-none" placeholder="e.g., Core Banking RPC Node" type="text" value="Auth Service V2 API"/>
+<form class="space-y-4" id="target-form" onsubmit="event.preventDefault();">
+<div>
+<label class="block text-xs font-label font-medium text-on-surface mb-2">
+              Internal URL or API Address
+            </label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">dns</span>
+<input class="w-full h-11 pl-11 pr-4 bg-surface-container-lowest text-on-surface placeholder:text-secondary text-sm rounded-lg outline-none focus:bg-surface-container-high transition-colors font-mono" id="target-input" placeholder="e.g., https://internal-api.local or 10.0.0.15" type="text"/>
 </div>
 </div>
-<!-- URL / Endpoint Input with HTTPS prefix badge -->
-<div class="md:col-span-5 flex flex-col gap-1.5">
-<label class="font-caption text-caption uppercase text-on-surface-variant tracking-wider font-semibold">Internal Fully Qualified Domain / Path</label>
-<div class="flex items-stretch rounded-lg bg-surface-container-low overflow-hidden">
-<span class="inline-flex items-center px-2.5 bg-surface-container-high text-primary font-label-code-sm text-label-code-sm font-bold tracking-wide select-none">
-              HTTPS://
-            </span>
-<input class="w-full h-9 px-3 bg-surface-container-lowest text-on-surface font-label-code-lg text-label-code-lg focus:bg-surface-container-low transition-colors outline-none" placeholder="10.240.x.x or hostname.corp.internal" type="text" value="auth-internal.corp.local:8443/v2"/>
-</div>
-</div>
-<!-- Environment Selector -->
-<div class="md:col-span-3 flex flex-col gap-1.5">
-<label class="font-caption text-caption uppercase text-on-surface-variant tracking-wider font-semibold">Deployment Environment</label>
-<div class="relative flex items-center">
-<select class="w-full h-9 px-3 appearance-none rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md focus:bg-surface-container-low transition-colors outline-none cursor-pointer">
-<option selected="">Internal Prod</option>
-<option>Staging</option>
-<option>QA</option>
-<option>Sandbox / Dev</option>
+<div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1">
+<div class="sm:col-span-8">
+<label class="block text-xs font-label font-medium text-on-surface mb-2">
+                OWASP Top 10 Scan Profile
+              </label>
+<div class="relative">
+<select class="w-full h-11 px-3.5 pr-10 bg-surface-container-lowest text-on-surface text-sm rounded-lg appearance-none outline-none focus:bg-surface-container-high transition-colors font-body cursor-pointer" id="profile-select">
+<option value="Full OWASP Top 10 2021">Full OWASP Top 10 2021 (Injection, Broken Auth, SSRF)</option>
+<option value="API Security">OWASP API Security Top 10 (BOLA, Rate Limit, Auth Flaws)</option>
+<option value="Lightweight">Lightweight Surface Discovery (Fast Recon & Ports)</option>
+<option value="Compliance Baseline">Internal PCI-DSS / ISO27001 Baseline</option>
 </select>
-<span class="material-symbols-outlined absolute right-2.5 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+<span class="material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">
+                  unfold_more
+                </span>
 </div>
 </div>
-<!-- Port / Path Specs -->
-<div class="md:col-span-2 flex flex-col gap-1.5">
-<label class="font-caption text-caption uppercase text-on-surface-variant tracking-wider font-semibold">Target Port</label>
-<input class="w-full h-9 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-label-code-lg text-label-code-lg outline-none" type="text" value="8443"/>
-</div>
-<div class="md:col-span-4 flex flex-col gap-1.5">
-<label class="font-caption text-caption uppercase text-on-surface-variant tracking-wider font-semibold">Restricted Path Constraint</label>
-<input class="w-full h-9 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-label-code-lg text-label-code-lg outline-none" placeholder="/api/v1/*" type="text" value="/v2/auth/*"/>
-</div>
-<!-- Security Badge / Live Allowlist Indicator -->
-<div class="md:col-span-6 flex items-end">
-<div class="w-full h-9 px-3 rounded-lg bg-surface-container-low flex items-center justify-between text-tertiary">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px] text-tertiary-container">verified</span>
-<span class="font-label-code-sm text-label-code-sm font-semibold text-on-surface">Allowlist Verified:</span>
-<span class="font-label-code-sm text-label-code-sm text-on-surface-variant">Subnet 10.240.12.0/24 Match</span>
-</div>
-<span class="font-label-code-sm text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-surface-container-high text-tertiary">RFC 1918 Valid</span>
-</div>
-</div>
-<!-- Form Actions -->
-<div class="md:col-span-12 flex flex-wrap items-center justify-between gap-space-md pt-space-xs">
-<div class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
-<span class="material-symbols-outlined text-[16px] text-outline">info</span>
-<span>Target verification performs non-intrusive SYN/TLS handshakes within internal boundaries.</span>
-</div>
-<div class="flex items-center gap-space-sm">
-<button class="h-9 px-3.5 rounded-lg bg-surface-container-high text-on-surface font-body-md text-body-md font-semibold hover:bg-surface-container transition-colors flex items-center gap-1.5" type="button">
-<span class="material-symbols-outlined text-[18px] text-tertiary">file_upload</span>
-<span>Import OpenAPI / Swagger</span>
-</button>
-<button class="h-9 px-4 rounded-lg bg-primary-container text-on-primary font-body-md text-body-md font-semibold hover:bg-primary transition-all shadow-sm flex items-center gap-1.5" type="button">
-<span class="material-symbols-outlined text-[18px]">rule</span>
-<span>Verify Connectivity &amp; Add Target</span>
+<div class="sm:col-span-4 flex items-end">
+<button class="w-full h-11 bg-primary text-on-primary font-medium text-sm rounded-lg hover:brightness-110 active:brightness-95 transition-all flex items-center justify-center gap-2 shadow-sm font-label" id="start-scan-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Start Scan</span>
 </button>
 </div>
 </div>
 </form>
-</section>
-<!-- 3. Filter & Search Bar Section -->
-<section class="flex flex-col gap-space-md">
-<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
-<!-- Search -->
-<div class="relative flex-1 max-w-xl">
-<span class="material-symbols-outlined absolute left-3 top-2 text-outline text-[18px]">search</span>
-<input class="w-full h-9 pl-9 pr-4 rounded-lg bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md outline-none shadow-sm focus:bg-surface-container-low transition-colors" placeholder="Search by hostname, CIDR IP, port, or environment..." type="text"/>
 </div>
-<!-- Bulk Action Button -->
-<div class="flex items-center gap-space-sm shrink-0">
-<button class="h-9 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md font-semibold hover:bg-surface-container-low transition-colors shadow-sm flex items-center gap-1.5" type="button">
-<span class="material-symbols-outlined text-[18px] text-outline">tune</span>
-<span>Filters</span>
-</button>
-<button class="h-9 px-3.5 rounded-lg bg-tertiary text-on-tertiary font-body-md text-body-md font-semibold hover:bg-tertiary-container transition-colors shadow-sm flex items-center gap-1.5" type="button">
-<span class="material-symbols-outlined text-[18px]">bolt</span>
-<span>Batch Run Pentest</span>
-</button>
+<!-- Security Notice Footer -->
+<div class="mt-6 pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs bg-surface-container-lowest/60 rounded-lg p-3">
+<div class="flex items-center gap-2.5 text-on-surface-variant font-mono text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span>Automated rate limiter throttles test payloads to < 50 req/sec</span>
+<span class="text-secondary">•</span>
+<span class="text-tertiary font-semibold">CIDR Validated</span>
+</div>
+<div class="flex items-center gap-1.5 text-secondary text-[11px] font-mono">
+<span class="material-symbols-outlined text-[14px]">lock_clock</span>
+<span>Audit Logged</span>
 </div>
 </div>
-<!-- Filter Chips -->
-<div class="flex flex-wrap items-center gap-2">
-<button class="px-3 py-1 rounded-full bg-primary text-on-primary font-label-code-sm text-label-code-sm font-semibold flex items-center gap-1.5 shadow-sm">
-<span>All Targets</span>
-<span class="px-1.5 py-0.2 rounded-full bg-surface-container-lowest/20 text-on-primary">28</span>
-</button>
-<button class="px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-code-sm text-label-code-sm font-semibold transition-colors flex items-center gap-1.5 shadow-sm">
-<span>Production</span>
-<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant">12</span>
-</button>
-<button class="px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-code-sm text-label-code-sm font-semibold transition-colors flex items-center gap-1.5 shadow-sm">
-<span>Staging</span>
-<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant">9</span>
-</button>
-<button class="px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-code-sm text-label-code-sm font-semibold transition-colors flex items-center gap-1.5 shadow-sm">
-<span>QA</span>
-<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant">7</span>
-</button>
-<button class="px-3 py-1 rounded-full bg-error-container text-error hover:bg-error-container/80 font-label-code-sm text-label-code-sm font-semibold transition-colors flex items-center gap-1.5 shadow-sm">
-<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
-<span>Has High Vulnerabilities</span>
-<span class="px-1.5 py-0.2 rounded-full bg-surface-container-lowest text-error font-bold">8</span>
-</button>
 </div>
-</section>
-<!-- 4. Registered Internal Targets Table -->
-<section class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
-<div class="px-space-lg py-space-md flex items-center justify-between bg-surface-container-low">
+<!-- Right Card: Verification Help (4 cols) -->
+<div class="lg:col-span-4 bg-surface-container rounded-xl p-6 lg:p-7 flex flex-col justify-between shadow-sm relative">
+<div>
+<div class="flex items-center gap-2 pb-4">
+<span class="material-symbols-outlined text-secondary text-[20px]">help_outline</span>
+<h2 class="text-lg font-headline font-semibold text-on-surface">Verification Help</h2>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed mb-5">
+          To prevent unintended interference with production microservices, internal hosts must be authenticated before running offensive security workflows.
+        </p>
+<div class="space-y-4">
+<!-- Status 1 -->
+<div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low transition-colors hover:bg-surface-container-high/50">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-tertiary/10 text-tertiary shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[15px]">check_circle</span>
+</span>
+<div class="space-y-0.5">
+<div class="text-xs font-semibold text-on-surface flex items-center gap-1.5">
+<span>Verified</span>
+<span class="text-[10px] text-tertiary font-mono">(Allowlisted)</span>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-normal">
+                Internal assets validated. Immediate full scans and automated fuzzing allowed.
+              </p>
+</div>
+</div>
+<!-- Status 2 -->
+<div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low transition-colors hover:bg-surface-container-high/50">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[15px]">hourglass_top</span>
+</span>
+<div class="space-y-0.5">
+<div class="text-xs font-semibold text-on-surface flex items-center gap-1.5">
+<span>Pending</span>
+<span class="text-[10px] text-secondary font-mono">(Action Required)</span>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-normal">
+                Verification token or internal DNS challenge in progress. Scan execution deferred.
+              </p>
+</div>
+</div>
+<!-- Status 3 -->
+<div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low transition-colors hover:bg-surface-container-high/50">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-error/10 text-error shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[15px]">block</span>
+</span>
+<div class="space-y-0.5">
+<div class="text-xs font-semibold text-on-surface flex items-center gap-1.5">
+<span>Unverified</span>
+<span class="text-[10px] text-error font-mono">(Blocked)</span>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-normal">
+                Unregistered host. Tests blocked to avoid accidental operational disruption.
+              </p>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-6 pt-3 flex items-center justify-between text-[11px] text-secondary font-mono">
+<span>Aegis Policy #84-B</span>
+<a class="text-primary hover:underline flex items-center gap-1" href="#">Docs <span class="material-symbols-outlined text-[12px]">open_in_new</span></a>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Targets List & Domain Verification Card -->
+<div class="bg-surface-container rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Card Header with Filters -->
+<div class="p-6 pb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+<div>
 <div class="flex items-center gap-2">
-<span class="font-label-code-sm text-label-code-sm font-bold uppercase tracking-wider text-on-surface">Target Perimeter Inventory</span>
-<span class="font-caption text-caption text-on-surface-variant">(Showing 5 of 28 Active Scopes)</span>
+<span class="material-symbols-outlined text-primary text-[20px]">shield_with_house</span>
+<h2 class="text-lg font-headline font-semibold text-on-surface">Targets List & Domain Verification</h2>
 </div>
-<div class="flex items-center gap-2">
-<span class="font-label-code-sm text-[11px] text-on-surface-variant">Synced with Core Gateway DNS</span>
-<span class="material-symbols-outlined text-[16px] text-tertiary">dns</span>
+<p class="text-xs text-on-surface-variant mt-0.5 font-label">
+          4 active targets registered in default cluster
+        </p>
+</div>
+<!-- Segmented Pill Filter -->
+<div class="flex items-center bg-surface-container-lowest p-1 rounded-lg self-stretch sm:self-auto text-xs font-label">
+<button class="filter-tab px-3.5 py-1.5 rounded-md font-medium text-on-surface bg-surface-container transition-all" onclick="filterTargets('all', this)">
+          All (4)
+        </button>
+<button class="filter-tab px-3.5 py-1.5 rounded-md font-medium text-secondary hover:text-on-surface transition-all" onclick="filterTargets('verified', this)">
+          Verified (2)
+        </button>
+<button class="filter-tab px-3.5 py-1.5 rounded-md font-medium text-secondary hover:text-on-surface transition-all" onclick="filterTargets('action', this)">
+          Action Required (2)
+        </button>
 </div>
 </div>
-<div class="overflow-x-auto">
+<!-- Target Table Container -->
+<div class="overflow-x-auto w-full">
 <table class="w-full text-left border-collapse">
 <thead>
-<tr class="bg-surface-container-low text-on-surface-variant font-label-code-sm text-[11px] uppercase tracking-wider select-none">
-<th class="py-2.5 px-4 font-semibold">Target Identifier &amp; Host</th>
-<th class="py-2.5 px-4 font-semibold">Scope Type</th>
-<th class="py-2.5 px-4 font-semibold">Env</th>
-<th class="py-2.5 px-4 font-semibold">Allowlist CIDR</th>
-<th class="py-2.5 px-4 font-semibold">Vulnerability Posture</th>
-<th class="py-2.5 px-4 font-semibold">Last Audited</th>
-<th class="py-2.5 px-4 font-semibold">Engine State</th>
-<th class="py-2.5 px-4 font-semibold text-right">Actions</th>
+<tr class="bg-surface-container-low text-[11px] font-label font-semibold uppercase tracking-wider text-on-surface-variant">
+<th class="py-3 px-6">Target Address</th>
+<th class="py-3 px-6">Scan Profile</th>
+<th class="py-3 px-6">Verification Status</th>
+<th class="py-3 px-6">Added By</th>
+<th class="py-3 px-6 text-right">Actions</th>
 </tr>
 </thead>
-<tbody class="divide-y-0 text-on-surface font-body-md text-body-md">
-<!-- Row 1: Core Banking API -->
-<tr class="hover:bg-surface-container-low transition-colors group">
-<td class="py-3 px-4">
-<div class="flex items-center gap-3">
-<div class="w-7 h-7 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[16px]">account_balance</span>
+<tbody class="text-sm divide-y-0 font-body" id="target-rows">
+<!-- Row 1: internal-api.local (Verified) -->
+<tr class="target-row group transition-colors hover:bg-surface-container-high/40" data-status="verified">
+<td class="py-4 px-6">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[18px]">dns</span>
 </div>
 <div class="flex flex-col min-w-0">
-<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Banking Core Gateway</span>
-<span class="font-label-code-sm text-label-code-sm text-on-surface-variant truncate">https://api.banking-core.corp.local</span>
+<span class="font-mono text-on-surface font-medium text-xs sm:text-sm truncate">http://internal-api.local</span>
+<span class="text-[10px] text-secondary font-mono">10.150.8.21 • LAN Endpoint</span>
 </div>
 </div>
 </td>
-<td class="py-3 px-4">
-<span class="font-label-code-sm text-label-code-sm px-2 py-0.5 rounded bg-surface-container text-on-surface">API Endpoint</span>
-</td>
-<td class="py-3 px-4">
-<span class="font-caption text-caption font-semibold px-2 py-0.5 rounded bg-surface-container-high text-primary uppercase">Prod</span>
-</td>
-<td class="py-3 px-4">
-<div class="flex items-center gap-1.5 text-on-surface">
-<span class="material-symbols-outlined text-[15px] text-tertiary">lock</span>
-<span class="font-label-code-sm text-label-code-sm font-semibold">10.240.4.18</span>
+<td class="py-4 px-6 text-on-surface-variant text-xs">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+<span class="truncate">Full OWASP Top 10</span>
 </div>
 </td>
-<td class="py-3 px-4">
-<div class="flex items-center gap-1.5 font-label-code-sm text-[11px] font-bold">
-<span class="px-2 py-0.5 rounded bg-error-container text-error flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-error"></span>4 H
-                  </span>
-<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">8 M</span>
-<span class="px-2 py-0.5 rounded bg-surface-container-low text-outline">12 L</span>
-</div>
-</td>
-<td class="py-3 px-4 font-label-code-sm text-label-code-sm text-on-surface-variant">Today 10:45 AM</td>
-<td class="py-3 px-4">
-<span class="font-caption text-caption font-semibold px-2 py-0.5 rounded bg-surface-container text-on-surface flex items-center gap-1 w-max">
-<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>Ready
-                </span>
-</td>
-<td class="py-3 px-4 text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="h-7 px-2.5 rounded bg-primary-container text-on-primary hover:bg-primary text-body-sm font-label-code-sm font-semibold transition-colors flex items-center gap-1" type="button">
-<span class="material-symbols-outlined text-[14px]">bolt</span>
-<span>Run Scan</span>
-</button>
-<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant transition-colors" title="Target Configuration" type="button">
-<span class="material-symbols-outlined text-[18px]">more_vert</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- Row 2: SSO Auth -->
-<tr class="hover:bg-surface-container-low transition-colors group bg-surface-container-lowest">
-<td class="py-3 px-4">
-<div class="flex items-center gap-3">
-<div class="w-7 h-7 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[16px]">passkey</span>
-</div>
-<div class="flex flex-col min-w-0">
-<span class="font-body-md text-body-md font-semibold text-on-surface truncate">SSO / OAuth Authority</span>
-<span class="font-label-code-sm text-label-code-sm text-on-surface-variant truncate">https://sso.auth.corp.internal:9443</span>
-</div>
-</div>
-</td>
-<td class="py-3 px-4">
-<span class="font-label-code-sm text-label-code-sm px-2 py-0.5 rounded bg-surface-container text-on-surface">Web &amp; OAuth</span>
-</td>
-<td class="py-3 px-4">
-<span class="font-caption text-caption font-semibold px-2 py-0.5 rounded bg-surface-container-high text-primary uppercase">Prod</span>
-</td>
-<td class="py-3 px-4">
-<div class="flex items-center gap-1.5 text-on-surface">
-<span class="material-symbols-outlined text-[15px] text-tertiary">lock</span>
-<span class="font-label-code-sm text-label-code-sm font-semibold">10.240.1.5</span>
-</div>
-</td>
-<td class="py-3 px-4">
-<div class="flex items-center gap-1.5 font-label-code-sm text-[11px] font-bold">
-<span class="px-2 py-0.5 rounded bg-error-container text-error flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-error"></span>1 H
-                  </span>
-<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">5 M</span>
-<span class="px-2 py-0.5 rounded bg-surface-container-low text-outline">14 L</span>
-</div>
-</td>
-<td class="py-3 px-4 font-label-code-sm text-label-code-sm text-on-surface-variant">Yesterday</td>
-<td class="py-3 px-4">
-<span class="font-caption text-caption font-semibold px-2 py-0.5 rounded bg-surface-container text-on-surface flex items-center gap-1 w-max">
-<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>Ready
-                </span>
-</td>
-<td class="py-3 px-4 text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="h-7 px-2.5 rounded bg-primary-container text-on-primary hover:bg-primary text-body-sm font-label-code-sm font-semibold transition-colors flex items-center gap-1" type="button">
-<span class="material-symbols-outlined text-[14px]">bolt</span>
-<span>Run Scan</span>
-</button>
-<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant transition-colors" type="button">
-<span class="material-symbols-outlined text-[18px]">more_vert</span>
-</button>
-</div>
-</td>
-</tr>
-<!-- Row 3: Payments Worker RPC (Active Scan) -->
-<tr class="hover:bg-surface-container-low transition-colors group bg-surface-container-low/40">
-<td class="py-3 px-4">
-<div class="flex items-center gap-3">
-<div class="w-7 h-7 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[16px]">sync_alt</span>
-</div>
-<div class="flex flex-col min-w-0">
-<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Payments Worker RPC</span>
-<span class="font-label-code-sm text-label-code-sm text-on-surface-variant truncate">https://payments-worker.intranet.priv/rpc</span>
-</div>
-</div>
-</td>
-<td class="py-3 px-4">
-<span class="font-label-code-sm text-label-code-sm px-2 py-0.5 rounded bg-surface-container text-on-surface">Microservice RPC</span>
-</td>
-<td class="py-3 px-4">
-<span class="font-caption text-caption font-semibold px-2 py-0.5 rounded bg-surface-container-high text-primary uppercase">Prod</span>
-</td>
-<td class="py-3 px-4">
-<div class="flex items-center gap-1.5 text-on-surface">
-<span class="material-symbols-outlined text-[15px] text-tertiary">lock</span>
-<span class="font-label-code-sm text-label-code-sm font-semibold">10.240.9.112</span>
-</div>
-</td>
-<td class="py-3 px-4">
-<div class="flex items-center gap-1.5 font-label-code-sm text-[11px] font-bold">
-<span class="px-2 py-0.5 rounded bg-error-container text-error flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-error"></span>6 H
-                  </span>
-<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">11 M</span>
-<span class="px-2 py-0.5 rounded bg-surface-container-low text-outline">9 L</span>
-</div>
-</td>
-<td class="py-3 px-4 font-label-code-sm text-label-code-sm text-on-surface-variant">4h ago</td>
-<td class="py-3 px-4">
-<div class="flex items-center gap-2">
-<span class="relative flex h-2 w-2">
-<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+<td class="py-4 px-6">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-label font-medium bg-tertiary-container/30 text-tertiary">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>Verified</span>
 </span>
-<div class="flex flex-col">
-<span class="font-label-code-sm text-[11px] font-bold text-primary">Scanning 64%</span>
-<div class="w-16 h-1 rounded-full bg-surface-container overflow-hidden">
-<div class="bg-primary h-full rounded-full" style="width: 64%"></div>
-</div>
-</div>
+</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-[10px] font-bold text-on-surface">C</div>
+<span class="text-xs text-on-surface font-medium">Cikal</span>
 </div>
 </td>
-<td class="py-3 px-4 text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="h-7 px-2.5 rounded bg-surface-container-high text-primary hover:bg-surface-container text-body-sm font-label-code-sm font-semibold transition-colors flex items-center gap-1" type="button">
+<td class="py-4 px-6 text-right">
+<div class="inline-flex items-center gap-2 justify-end">
+<button class="px-3 py-1.5 rounded-md bg-primary text-on-primary text-xs font-label font-semibold hover:brightness-110 active:brightness-95 transition-all shadow-sm flex items-center gap-1" onclick="triggerScan('http://internal-api.local')">
 <span class="material-symbols-outlined text-[14px]">radar</span>
-<span>View Progress</span>
+<span>Scan</span>
 </button>
-<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant transition-colors" type="button">
-<span class="material-symbols-outlined text-[18px]">more_vert</span>
-</button>
+<button class="px-2 py-1.5 text-xs text-error hover:text-on-error-container hover:bg-error-container/40 rounded transition-colors" onclick="removeRow(this)">
+                  Delete
+                </button>
 </div>
 </td>
 </tr>
-<!-- Row 4: KYC Vault (Clean) -->
-<tr class="hover:bg-surface-container-low transition-colors group bg-surface-container-lowest">
-<td class="py-3 px-4">
-<div class="flex items-center gap-3">
-<div class="w-7 h-7 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[16px]">folder_shared</span>
+<!-- Row 2: staging-auth.corp (Verified) -->
+<tr class="target-row group transition-colors hover:bg-surface-container-high/40" data-status="verified">
+<td class="py-4 px-6">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[18px]">cloud</span>
 </div>
 <div class="flex flex-col min-w-0">
-<span class="font-body-md text-body-md font-semibold text-on-surface truncate">KYC Verification Vault</span>
-<span class="font-label-code-sm text-label-code-sm text-on-surface-variant truncate">https://kyc-vault.staging.corp.local</span>
+<span class="font-mono text-on-surface font-medium text-xs sm:text-sm truncate">https://staging-auth.corp</span>
+<span class="text-[10px] text-secondary font-mono">172.16.4.12 • Keycloak SSO</span>
 </div>
 </div>
 </td>
-<td class="py-3 px-4">
-<span class="font-label-code-sm text-label-code-sm px-2 py-0.5 rounded bg-surface-container text-on-surface">Web Portal</span>
-</td>
-<td class="py-3 px-4">
-<span class="font-caption text-caption font-semibold px-2 py-0.5 rounded bg-surface-container text-on-surface-variant uppercase">Staging</span>
-</td>
-<td class="py-3 px-4">
-<div class="flex items-center gap-1.5 text-on-surface">
-<span class="material-symbols-outlined text-[15px] text-tertiary">lock</span>
-<span class="font-label-code-sm text-label-code-sm font-semibold">172.20.10.4</span>
+<td class="py-4 px-6 text-on-surface-variant text-xs">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+<span class="truncate">API Security</span>
 </div>
 </td>
-<td class="py-3 px-4">
-<div class="flex items-center gap-1.5 font-label-code-sm text-[11px] font-bold">
-<span class="px-2 py-0.5 rounded bg-surface-container-low text-outline">0 H</span>
-<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">2 M</span>
-<span class="px-2 py-0.5 rounded bg-surface-container-low text-outline">8 L</span>
+<td class="py-4 px-6">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-label font-medium bg-tertiary-container/30 text-tertiary">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>Verified</span>
+</span>
+</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-[10px] font-bold text-on-surface">C</div>
+<span class="text-xs text-on-surface font-medium">Cikal</span>
 </div>
 </td>
-<td class="py-3 px-4 font-label-code-sm text-label-code-sm text-on-surface-variant">3d ago</td>
-<td class="py-3 px-4">
-<span class="font-caption text-caption font-semibold px-2 py-0.5 rounded bg-surface-container-high text-tertiary flex items-center gap-1 w-max">
-<span class="material-symbols-outlined text-[13px]">check_circle</span>Clean
-                </span>
-</td>
-<td class="py-3 px-4 text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="h-7 px-2.5 rounded bg-primary-container text-on-primary hover:bg-primary text-body-sm font-label-code-sm font-semibold transition-colors flex items-center gap-1" type="button">
-<span class="material-symbols-outlined text-[14px]">bolt</span>
-<span>Run Scan</span>
+<td class="py-4 px-6 text-right">
+<div class="inline-flex items-center gap-2 justify-end">
+<button class="px-3 py-1.5 rounded-md bg-primary text-on-primary text-xs font-label font-semibold hover:brightness-110 active:brightness-95 transition-all shadow-sm flex items-center gap-1" onclick="triggerScan('https://staging-auth.corp')">
+<span class="material-symbols-outlined text-[14px]">radar</span>
+<span>Scan</span>
 </button>
-<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant transition-colors" type="button">
-<span class="material-symbols-outlined text-[18px]">more_vert</span>
-</button>
+<button class="px-2 py-1.5 text-xs text-error hover:text-on-error-container hover:bg-error-container/40 rounded transition-colors" onclick="removeRow(this)">
+                  Delete
+                </button>
 </div>
 </td>
 </tr>
-<!-- Row 5: Merchant Webhook (Needs Rescan) -->
-<tr class="hover:bg-surface-container-low transition-colors group bg-surface-container-lowest">
-<td class="py-3 px-4">
-<div class="flex items-center gap-3">
-<div class="w-7 h-7 rounded-lg bg-surface-container-high text-primary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[16px]">webhook</span>
+<!-- Row 3: 10.150.12.44 (Pending) -->
+<tr class="target-row group transition-colors hover:bg-surface-container-high/40" data-status="action">
+<td class="py-4 px-6">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[18px]">hub</span>
 </div>
 <div class="flex flex-col min-w-0">
-<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Merchant Webhook Ingress</span>
-<span class="font-label-code-sm text-label-code-sm text-on-surface-variant truncate">https://merchant-webhook.qa.corp.internal</span>
+<span class="font-mono text-on-surface font-medium text-xs sm:text-sm truncate">10.150.12.44</span>
+<span class="text-[10px] text-secondary font-mono">VLAN 20 • Direct Node</span>
 </div>
 </div>
 </td>
-<td class="py-3 px-4">
-<span class="font-label-code-sm text-label-code-sm px-2 py-0.5 rounded bg-surface-container text-on-surface">REST API</span>
-</td>
-<td class="py-3 px-4">
-<span class="font-caption text-caption font-semibold px-2 py-0.5 rounded bg-surface-container text-on-surface-variant uppercase">QA</span>
-</td>
-<td class="py-3 px-4">
-<div class="flex items-center gap-1.5 text-on-surface">
-<span class="material-symbols-outlined text-[15px] text-tertiary">lock</span>
-<span class="font-label-code-sm text-label-code-sm font-semibold">192.168.40.22</span>
+<td class="py-4 px-6 text-on-surface-variant text-xs">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></span>
+<span class="truncate">Lightweight</span>
 </div>
 </td>
-<td class="py-3 px-4">
-<div class="flex items-center gap-1.5 font-label-code-sm text-[11px] font-bold">
-<span class="px-2 py-0.5 rounded bg-error-container text-error flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-error"></span>3 H
-                  </span>
-<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">12 M</span>
-<span class="px-2 py-0.5 rounded bg-surface-container-low text-outline">19 L</span>
+<td class="py-4 px-6">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-label font-medium bg-surface-container-highest text-secondary-fixed">
+<span class="material-symbols-outlined text-[14px] text-primary">hourglass_bottom</span>
+<span>Pending</span>
+</span>
+</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-[10px] font-bold text-on-surface">C</div>
+<span class="text-xs text-on-surface font-medium">Cikal</span>
 </div>
 </td>
-<td class="py-3 px-4 font-label-code-sm text-label-code-sm text-on-surface-variant">5d ago</td>
-<td class="py-3 px-4">
-<span class="font-caption text-caption font-semibold px-2 py-0.5 rounded bg-error-container text-error flex items-center gap-1 w-max">
-<span class="material-symbols-outlined text-[13px]">replay</span>Needs Re-scan
-                </span>
-</td>
-<td class="py-3 px-4 text-right">
-<div class="flex items-center justify-end gap-1">
-<button class="h-7 px-2.5 rounded bg-primary-container text-on-primary hover:bg-primary text-body-sm font-label-code-sm font-semibold transition-colors flex items-center gap-1" type="button">
-<span class="material-symbols-outlined text-[14px]">bolt</span>
-<span>Run Scan</span>
+<td class="py-4 px-6 text-right">
+<div class="inline-flex items-center gap-2 justify-end">
+<button class="px-3 py-1.5 rounded-md bg-primary-container text-on-primary-container text-xs font-label font-semibold hover:brightness-110 active:brightness-95 transition-all shadow-sm flex items-center gap-1" onclick="triggerVerify('10.150.12.44')">
+<span class="material-symbols-outlined text-[14px]">task_alt</span>
+<span>Verify</span>
 </button>
-<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant transition-colors" type="button">
-<span class="material-symbols-outlined text-[18px]">more_vert</span>
+<button class="px-2 py-1.5 text-xs text-error hover:text-on-error-container hover:bg-error-container/40 rounded transition-colors" onclick="removeRow(this)">
+                  Delete
+                </button>
+</div>
+</td>
+</tr>
+<!-- Row 4: internal-services.net (Unverified) -->
+<tr class="target-row group transition-colors hover:bg-surface-container-high/40" data-status="action">
+<td class="py-4 px-6">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-[18px]">domain_disabled</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-mono text-on-surface font-medium text-xs sm:text-sm truncate">http://internal-services.net</span>
+<span class="text-[10px] text-secondary font-mono">192.168.1.80 • Core Service</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-6 text-on-surface-variant text-xs">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+<span class="truncate">Full OWASP Top 10</span>
+</div>
+</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-label font-medium bg-error-container text-on-error-container">
+<span class="material-symbols-outlined text-[14px]">error_outline</span>
+<span>Unverified</span>
+</span>
+</td>
+<td class="py-4 px-6">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-[10px] font-bold text-on-surface">C</div>
+<span class="text-xs text-on-surface font-medium">Cikal</span>
+</div>
+</td>
+<td class="py-4 px-6 text-right">
+<div class="inline-flex items-center gap-2 justify-end">
+<button class="px-3 py-1.5 rounded-md bg-primary-container text-on-primary-container text-xs font-label font-semibold hover:brightness-110 active:brightness-95 transition-all shadow-sm flex items-center gap-1" onclick="triggerVerify('http://internal-services.net')">
+<span class="material-symbols-outlined text-[14px]">task_alt</span>
+<span>Verify</span>
 </button>
+<button class="px-2 py-1.5 text-xs text-error hover:text-on-error-container hover:bg-error-container/40 rounded transition-colors" onclick="removeRow(this)">
+                  Delete
+                </button>
 </div>
 </td>
 </tr>
 </tbody>
 </table>
 </div>
-<!-- Pagination & Status Footer -->
-<div class="px-space-lg py-2.5 bg-surface-container-low flex items-center justify-between">
-<span class="font-label-code-sm text-label-code-sm text-on-surface-variant">Showing 5 of 28 targets • Scoped strictly to VPC Gateway ID: vpc-08a9f24c</span>
-<div class="flex items-center gap-1">
-<button class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-label-code-sm text-label-code-sm hover:text-on-surface transition-colors cursor-pointer" disabled="">Prev</button>
-<span class="px-2 py-1 rounded bg-surface-container-high text-primary font-label-code-sm text-label-code-sm font-bold">1</span>
-<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface font-label-code-sm text-label-code-sm hover:bg-surface-container transition-colors">2</button>
-<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface font-label-code-sm text-label-code-sm hover:bg-surface-container transition-colors">3</button>
-<button class="px-2 py-1 rounded bg-surface-container text-on-surface font-label-code-sm text-label-code-sm hover:bg-surface-container-high transition-colors">Next</button>
+<!-- Card Table Footer: Diagnostic Summary / Metric Sparkline -->
+<div class="bg-surface-container-low px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-4 text-xs font-mono text-on-surface-variant">
+<span>Verified Target Coverage: <strong class="text-tertiary">50%</strong> (2 of 4)</span>
+<span class="text-secondary">•</span>
+<span>Gateway Ping: <span class="text-tertiary">1.2ms</span></span>
+</div>
+<!-- Compact SVG Sparkline for Rate Limiter Health -->
+<div class="flex items-center gap-3 text-xs text-secondary font-mono">
+<span class="text-[11px] uppercase tracking-wider">Load History</span>
+<div class="w-24 h-6 flex items-center">
+<svg class="w-full h-full text-primary" fill="none" viewbox="0 0 100 24">
+<path d="M0 18 L15 16 L30 19 L45 8 L60 14 L75 5 L90 11 L100 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M0 18 L15 16 L30 19 L45 8 L60 14 L75 5 L90 11 L100 7 V24 H0 Z" fill="currentColor" fill-opacity="0.1"></path>
+</svg>
 </div>
 </div>
-</section>
+</div>
+</div>
+<!-- Real-time Activity Drawer / Log Peek -->
+<div class="p-4 bg-surface-container rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+<div class="flex items-center gap-3">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse shrink-0"></span>
+<span class="text-xs font-mono text-on-surface">
+        [DAEMON 10:44:02 UTC] Internal scanner listening on interface <code class="text-primary">eth0_sec (10.150.0.1)</code>
+</span>
+</div>
+<div class="text-[11px] font-mono text-secondary flex items-center gap-1.5 self-end sm:self-auto">
+<span class="material-symbols-outlined text-[14px]">tune</span>
+<span>Engine: OWASP-ZAP / Nuclei Core v3</span>
+</div>
 </div>
 </div>
 <script>
-  // Simple Pill Switcher Micro-interaction
-  document.querySelectorAll('#targetTypeToggle button').forEach(button => {
-    button.addEventListener('click', () => {
-      document.querySelectorAll('#targetTypeToggle button').forEach(btn => {
-        btn.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
-        btn.classList.add('text-on-surface-variant');
-      });
-      button.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
-      button.classList.remove('text-on-surface-variant');
+  function filterTargets(filterType, element) {
+    const tabs = document.querySelectorAll('.filter-tab');
+    tabs.forEach(tab => {
+      tab.classList.remove('bg-surface-container', 'text-on-surface');
+      tab.classList.add('text-secondary');
     });
+    element.classList.add('bg-surface-container', 'text-on-surface');
+    element.classList.remove('text-secondary');
+
+    const rows = document.querySelectorAll('.target-row');
+    rows.forEach(row => {
+      const status = row.getAttribute('data-status');
+      if (filterType === 'all') {
+        row.style.display = '';
+      } else if (filterType === 'verified') {
+        row.style.display = status === 'verified' ? '' : 'none';
+      } else if (filterType === 'action') {
+        row.style.display = status === 'action' ? '' : 'none';
+      }
+    });
+  }
+
+  function removeRow(btn) {
+    const row = btn.closest('tr');
+    if (row) {
+      row.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+      row.style.opacity = '0';
+      row.style.transform = 'translateX(10px)';
+      setTimeout(() => {
+        row.remove();
+      }, 200);
+    }
+  }
+
+  function triggerScan(target) {
+    const btn = event.currentTarget;
+    const origHtml = btn.innerHTML;
+    btn.innerHTML = `<span class="material-symbols-outlined text-[14px] animate-spin">sync</span><span>Starting...</span>`;
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.innerHTML = `<span class="material-symbols-outlined text-[14px]">check</span><span>Running</span>`;
+      btn.classList.remove('bg-primary');
+      btn.classList.add('bg-tertiary', 'text-on-tertiary');
+    }, 900);
+  }
+
+  function triggerVerify(target) {
+    const btn = event.currentTarget;
+    btn.innerHTML = `<span class="material-symbols-outlined text-[14px] animate-spin">refresh</span><span>Checking DNS...</span>`;
+    btn.disabled = true;
+    setTimeout(() => {
+      const row = btn.closest('tr');
+      if (row) {
+        row.setAttribute('data-status', 'verified');
+        const badgeCell = row.cells[2];
+        badgeCell.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-label font-medium bg-tertiary-container/30 text-tertiary">
+            <span class="material-symbols-outlined text-[14px]">check_circle</span>
+            <span>Verified</span>
+          </span>
+        `;
+        const actionCell = row.cells[4];
+        actionCell.innerHTML = `
+          <div class="inline-flex items-center gap-2 justify-end">
+            <button onclick="triggerScan('${target}')" class="px-3 py-1.5 rounded-md bg-primary text-on-primary text-xs font-label font-semibold hover:brightness-110 active:brightness-95 transition-all shadow-sm flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">radar</span>
+              <span>Scan</span>
+            </button>
+            <button onclick="removeRow(this)" class="px-2 py-1.5 text-xs text-error hover:text-on-error-container hover:bg-error-container/40 rounded transition-colors">
+              Delete
+            </button>
+          </div>
+        `;
+      }
+    }, 1100);
+  }
+
+  document.getElementById('start-scan-btn')?.addEventListener('click', function() {
+    const input = document.getElementById('target-input');
+    const profile = document.getElementById('profile-select').value;
+    const val = input.value.trim();
+
+    if (!val) {
+      input.classList.add('ring-2', 'ring-error');
+      setTimeout(() => input.classList.remove('ring-2', 'ring-error'), 1500);
+      return;
+    }
+
+    const tbody = document.getElementById('target-rows');
+    const newTr = document.createElement('tr');
+    newTr.className = 'target-row group transition-colors hover:bg-surface-container-high/40 animate-fade-in';
+    newTr.setAttribute('data-status', 'action');
+    newTr.innerHTML = `
+      <td class="py-4 px-6">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant shrink-0">
+            <span class="material-symbols-outlined text-[18px]">vpn_lock</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-mono text-on-surface font-medium text-xs sm:text-sm truncate">${val}</span>
+            <span class="text-[10px] text-secondary font-mono">Custom Ingress Target</span>
+          </div>
+        </div>
+      </td>
+      <td class="py-4 px-6 text-on-surface-variant text-xs">
+        <div class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0"></span>
+          <span class="truncate">${profile}</span>
+        </div>
+      </td>
+      <td class="py-4 px-6">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-label font-medium bg-surface-container-highest text-secondary-fixed">
+          <span class="material-symbols-outlined text-[14px] text-primary">hourglass_bottom</span>
+          <span>Pending</span>
+        </span>
+      </td>
+      <td class="py-4 px-6">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center text-[10px] font-bold text-on-surface">J</div>
+          <span class="text-xs text-on-surface font-medium">Jane Doe</span>
+        </div>
+      </td>
+      <td class="py-4 px-6 text-right">
+        <div class="inline-flex items-center gap-2 justify-end">
+          <button onclick="triggerVerify('${val}')" class="px-3 py-1.5 rounded-md bg-primary-container text-on-primary-container text-xs font-label font-semibold hover:brightness-110 active:brightness-95 transition-all shadow-sm flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">task_alt</span>
+            <span>Verify</span>
+          </button>
+          <button onclick="removeRow(this)" class="px-2 py-1.5 text-xs text-error hover:text-on-error-container hover:bg-error-container/40 rounded transition-colors">
+            Delete
+          </button>
+        </div>
+      </td>
+    `;
+    tbody.prepend(newTr);
+    input.value = '';
   });
 </script></main></div></body></html>

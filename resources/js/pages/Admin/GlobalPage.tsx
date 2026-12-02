@@ -200,6 +200,44 @@ const PROJECTS: ProjectRow[] = [
     },
 ];
 
+const OWASP_VECTORS = [
+    {
+        code: 'A01',
+        title: 'Broken Access Control',
+        pct: '38%',
+        codeColor: 'text-[#ef4444]',
+        barColor: 'bg-[#ef4444]',
+    },
+    {
+        code: 'A03',
+        title: 'Injection (SQL / Command)',
+        pct: '24%',
+        codeColor: 'text-[#a78bfa]',
+        barColor: 'bg-[#7c3aed]',
+    },
+    {
+        code: 'A05',
+        title: 'Security Misconfiguration',
+        pct: '18%',
+        codeColor: 'text-[#71717a]',
+        barColor: 'bg-[#71717a]',
+    },
+    {
+        code: 'A02',
+        title: 'Cryptographic Failures',
+        pct: '12%',
+        codeColor: 'text-[#34d399]',
+        barColor: 'bg-[#065f46]',
+    },
+    {
+        code: 'A10',
+        title: 'Server-Side Request Forgery',
+        pct: '8%',
+        codeColor: 'text-[#52525b]',
+        barColor: 'bg-[#52525b]',
+    },
+];
+
 const ENV_FILTERS = ['All', 'Prod', 'Staging', 'QA'] as const;
 
 export default function GlobalPage() {
@@ -257,48 +295,35 @@ export default function GlobalPage() {
         <div className="flex w-full flex-col">
             <Head title="Dashboard" />
             <div className="flex flex-col gap-6 px-4 py-6 lg:px-8">
-                {/* Header Banner Area */}
-                <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
-                    <div className="flex max-w-3xl flex-col gap-1">
-                        <div className="flex items-center gap-2">
-                            <span className="flex items-center gap-1.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold tracking-widest text-[#a78bfa] uppercase">
-                                <span className="h-1.5 w-1.5 animate-ping rounded-full bg-[#a78bfa]" />
-                                Live Security Matrix
-                            </span>
-                            <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#a1a1aa]">
-                                /
-                            </span>
-                            <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-medium text-[#a1a1aa]">
-                                Global Telemetry
-                            </span>
-                        </div>
-                        <h1 className="font-['Hanken_Grotesk',sans-serif] text-[30px] leading-[36px] font-bold tracking-[-0.02em] text-[#fafafa]">
+                {/* Header */}
+                <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+                    <div>
+                        <h1 className="font-['Hanken_Grotesk',sans-serif] text-[26px] leading-[32px] font-bold tracking-[-0.02em] text-[#fafafa]">
                             Global Pentest &amp; Vulnerability Posture
                         </h1>
-                        <p className="font-['Inter',sans-serif] text-[15px] leading-[22px] text-[#a1a1aa]">
-                            Continuous automated scanning and internal scope
-                            security metrics across active infrastructure
+                        <p className="mt-1 font-['Inter',sans-serif] text-[14px] text-[#a1a1aa]">
+                            Automated scanning and security metrics across
+                            active infrastructure.
                         </p>
                     </div>
 
-                    {/* Quick Action Controls */}
-                    <div className="flex shrink-0 items-center gap-2 self-start md:self-auto">
-                        <div className="hidden items-center gap-1.5 rounded bg-[#18181b] px-3 py-1.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-medium text-[#fafafa] sm:flex">
+                    <div className="flex shrink-0 items-center gap-2.5 self-start md:self-auto">
+                        <div className="hidden items-center gap-1.5 rounded-lg bg-[#18181b] px-3 py-2 text-[12px] font-medium text-[#fafafa] sm:flex">
                             <span className="material-symbols-outlined text-[16px] text-[#34d399]">
                                 verified_user
                             </span>
-                            <span>Policy: SOC2 Type II Enforced</span>
+                            <span>SOC2 Type II Enforced</span>
                         </div>
                         <button
                             type="button"
                             onClick={handleTriggerScan}
-                            className={`flex cursor-pointer items-center gap-2 rounded bg-[#7c3aed] px-3 py-2 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#0a0012] shadow-sm transition-all hover:bg-[#a78bfa] ${
+                            className={`flex cursor-pointer items-center gap-2 rounded-lg bg-[#7c3aed] px-4 py-2 text-[13px] font-semibold text-[#0a0012] transition-colors hover:bg-[#a78bfa] ${
                                 scanBtnState !== 'idle' ? 'opacity-75' : ''
                             }`}
                         >
                             {scanBtnState === 'idle' && (
                                 <>
-                                    <span className="material-symbols-outlined text-[16px]">
+                                    <span className="material-symbols-outlined text-[17px]">
                                         play_circle
                                     </span>
                                     <span>Run Scope Scan</span>
@@ -306,7 +331,7 @@ export default function GlobalPage() {
                             )}
                             {scanBtnState === 'dispatching' && (
                                 <>
-                                    <span className="material-symbols-outlined animate-spin text-[16px]">
+                                    <span className="material-symbols-outlined animate-spin text-[17px]">
                                         refresh
                                     </span>
                                     <span>Dispatched...</span>
@@ -314,7 +339,7 @@ export default function GlobalPage() {
                             )}
                             {scanBtnState === 'queued' && (
                                 <>
-                                    <span className="material-symbols-outlined text-[16px]">
+                                    <span className="material-symbols-outlined text-[17px]">
                                         check
                                     </span>
                                     <span>Scan Queued</span>
@@ -324,254 +349,133 @@ export default function GlobalPage() {
                     </div>
                 </div>
 
-                {/* 1. Top KPI Summary Cards (4 Grid Layout) */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {/* 1. Top KPI Summary Cards */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {/* Card 1: Active Projects */}
-                    <div className="group relative flex flex-col justify-between gap-3 overflow-hidden rounded-xl bg-[#09090b] p-4 shadow-sm transition-shadow hover:shadow-md">
-                        <div className="flex items-start justify-between">
-                            <div className="flex flex-col">
-                                <span className="text-[11px] leading-[14px] font-medium tracking-wider text-[#a1a1aa] uppercase">
-                                    Active Inventory
-                                </span>
-                                <span className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-semibold tracking-[-0.01em] text-[#fafafa]">
-                                    Total Active Projects
-                                </span>
-                            </div>
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#18181b] text-[#a78bfa] transition-transform group-hover:scale-105">
-                                <span className="material-symbols-outlined text-[20px]">
-                                    lan
-                                </span>
-                            </div>
+                    <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#18181b] bg-[#09090b] p-5">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[13px] font-medium text-[#a1a1aa]">
+                                Total Active Projects
+                            </span>
+                            <span className="material-symbols-outlined text-[20px] text-[#a78bfa]">
+                                lan
+                            </span>
                         </div>
                         <div className="flex items-baseline gap-2">
-                            <span className="font-['Hanken_Grotesk',sans-serif] text-[30px] leading-[36px] font-bold tracking-[-0.02em] text-[#fafafa]">
+                            <span className="font-['Hanken_Grotesk',sans-serif] text-[30px] leading-[36px] font-bold tracking-[-0.02em] text-[#fafafa] tabular-nums">
                                 18
                             </span>
-                            <span className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-medium text-[#a1a1aa]">
-                                Services
+                            <span className="text-[13px] font-medium text-[#34d399]">
+                                +3 this month
                             </span>
                         </div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <div className="flex items-center gap-1 rounded bg-[#121215] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-medium text-[#fafafa]">
-                                <span className="material-symbols-outlined text-[14px] text-[#34d399]">
-                                    trending_up
-                                </span>
-                                <span>+3 this month</span>
-                            </div>
-                            <div className="flex items-center gap-1 text-[11px] leading-[14px] font-medium tracking-[0.02em] text-[#a1a1aa]">
-                                <span>142 endpoints</span>
-                                <span>•</span>
-                                <span className="rounded bg-[#18181b] px-1.5 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-semibold text-[#a78bfa]">
-                                    99.4% cov
-                                </span>
-                            </div>
-                        </div>
+                        <span className="text-[12px] text-[#71717a]">
+                            142 endpoints • 99.4% coverage
+                        </span>
                     </div>
 
                     {/* Card 2: Security Health Score */}
-                    <div className="group relative flex flex-col justify-between gap-3 overflow-hidden rounded-xl bg-[#09090b] p-4 shadow-sm transition-shadow hover:shadow-md">
-                        <div className="flex items-start justify-between">
-                            <div className="flex flex-col">
-                                <span className="text-[11px] leading-[14px] font-medium tracking-wider text-[#a1a1aa] uppercase">
-                                    Posture Index
-                                </span>
-                                <span className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-semibold tracking-[-0.01em] text-[#fafafa]">
-                                    Security Health Score
-                                </span>
-                            </div>
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#18181b] text-[#065f46] transition-transform group-hover:scale-105">
-                                <span className="material-symbols-outlined text-[20px]">
-                                    shield
-                                </span>
-                            </div>
-                        </div>
-                        <div className="flex items-center justify-between gap-4">
-                            <div className="flex flex-col">
-                                <div className="flex items-baseline gap-1.5">
-                                    <span className="font-['Hanken_Grotesk',sans-serif] text-[30px] leading-[36px] font-bold tracking-[-0.02em] text-[#fafafa]">
-                                        84
-                                    </span>
-                                    <span className="text-[13px] leading-[18px] text-[#a1a1aa]">
-                                        / 100
-                                    </span>
-                                </div>
-                                <div className="mt-0.5 flex items-center gap-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#34d399]">
-                                    <span className="material-symbols-outlined text-[14px]">
-                                        arrow_upward
-                                    </span>
-                                    <span>+4.2 pts last sprint</span>
-                                </div>
-                            </div>
-                            <div className="relative flex h-14 w-14 items-center justify-center">
-                                <svg
-                                    className="h-full w-full -rotate-90"
-                                    viewBox="0 0 36 36"
-                                >
-                                    <circle
-                                        className="text-[#18181b]"
-                                        cx="18"
-                                        cy="18"
-                                        fill="none"
-                                        r="14"
-                                        stroke="currentColor"
-                                        strokeWidth="3"
-                                    />
-                                    <circle
-                                        className="text-[#7c3aed]"
-                                        cx="18"
-                                        cy="18"
-                                        fill="none"
-                                        r="14"
-                                        stroke="currentColor"
-                                        strokeDasharray="88 100"
-                                        strokeLinecap="round"
-                                        strokeWidth="3"
-                                    />
-                                </svg>
-                                <span className="absolute font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-bold text-[#fafafa]">
-                                    B+
-                                </span>
-                            </div>
-                        </div>
-                        <div className="flex items-center justify-between pt-1 text-[11px] leading-[14px] font-medium tracking-[0.02em] text-[#a1a1aa]">
-                            <span>Target: &gt;90 (Tier 1)</span>
-                            <span className="rounded bg-[#121215] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] text-[#fafafa]">
-                                Bench: 78% Median
+                    <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#18181b] bg-[#09090b] p-5">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[13px] font-medium text-[#a1a1aa]">
+                                Security Health Score
+                            </span>
+                            <span className="rounded bg-[#18181b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#a78bfa]">
+                                Grade B+
                             </span>
                         </div>
+                        <div className="flex items-baseline gap-2">
+                            <span className="font-['Hanken_Grotesk',sans-serif] text-[30px] leading-[36px] font-bold tracking-[-0.02em] text-[#fafafa] tabular-nums">
+                                84
+                            </span>
+                            <span className="text-[13px] text-[#71717a]">
+                                / 100
+                            </span>
+                            <span className="ml-auto text-[12px] font-medium text-[#34d399]">
+                                +4.2 pts
+                            </span>
+                        </div>
+                        <span className="text-[12px] text-[#71717a]">
+                            Target: &gt;90 • Bench: 78% Median
+                        </span>
                     </div>
 
-                    {/* Card 3: Active Findings by Strict 3-Level Risk */}
-                    <div className="group relative flex flex-col justify-between gap-3 overflow-hidden rounded-xl bg-[#09090b] p-4 shadow-sm transition-shadow hover:shadow-md">
-                        <div className="flex items-start justify-between">
-                            <div className="flex flex-col">
-                                <span className="text-[11px] leading-[14px] font-medium tracking-wider text-[#a1a1aa] uppercase">
-                                    Severity Breakdown
-                                </span>
-                                <span className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-semibold tracking-[-0.01em] text-[#fafafa]">
-                                    Active Findings
-                                </span>
-                            </div>
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#18181b] text-[#ef4444] transition-transform group-hover:scale-105">
-                                <span className="material-symbols-outlined text-[20px]">
-                                    warning
-                                </span>
-                            </div>
+                    {/* Card 3: Active Findings */}
+                    <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#18181b] bg-[#09090b] p-5">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[13px] font-medium text-[#a1a1aa]">
+                                Active Findings
+                            </span>
+                            <span className="text-[12px] font-semibold text-[#ef4444]">
+                                2 Critical
+                            </span>
                         </div>
                         <div className="grid grid-cols-3 gap-2">
-                            <div className="flex flex-col items-center justify-center rounded bg-[#3b1111]/40 p-2">
-                                <div className="flex items-center gap-1">
-                                    <span className="h-1.5 w-1.5 animate-ping rounded-full bg-[#ef4444]" />
-                                    <span className="font-['JetBrains_Mono',monospace] text-[10px] font-bold text-[#ef4444] uppercase">
-                                        High
-                                    </span>
+                            <div>
+                                <div className="text-[11px] font-medium text-[#ef4444]">
+                                    High
                                 </div>
-                                <span className="font-['Hanken_Grotesk',sans-serif] text-[22px] leading-[28px] font-bold text-[#ef4444]">
+                                <div className="font-['Hanken_Grotesk',sans-serif] text-[24px] leading-[30px] font-bold text-[#fafafa] tabular-nums">
                                     14
-                                </span>
-                            </div>
-                            <div className="flex flex-col items-center justify-center rounded bg-[#18181b] p-2">
-                                <div className="flex items-center gap-1">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-[#71717a]" />
-                                    <span className="font-['JetBrains_Mono',monospace] text-[10px] font-bold text-[#71717a] uppercase">
-                                        Med
-                                    </span>
                                 </div>
-                                <span className="font-['Hanken_Grotesk',sans-serif] text-[22px] leading-[28px] font-bold text-[#fafafa]">
+                            </div>
+                            <div>
+                                <div className="text-[11px] font-medium text-[#71717a]">
+                                    Medium
+                                </div>
+                                <div className="font-['Hanken_Grotesk',sans-serif] text-[24px] leading-[30px] font-bold text-[#fafafa] tabular-nums">
                                     38
-                                </span>
-                            </div>
-                            <div className="flex flex-col items-center justify-center rounded bg-[#121215] p-2">
-                                <div className="flex items-center gap-1">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-[#065f46]" />
-                                    <span className="font-['JetBrains_Mono',monospace] text-[10px] font-bold text-[#34d399] uppercase">
-                                        Low
-                                    </span>
                                 </div>
-                                <span className="font-['Hanken_Grotesk',sans-serif] text-[22px] leading-[28px] font-bold text-[#fafafa]">
+                            </div>
+                            <div>
+                                <div className="text-[11px] font-medium text-[#34d399]">
+                                    Low
+                                </div>
+                                <div className="font-['Hanken_Grotesk',sans-serif] text-[24px] leading-[30px] font-bold text-[#fafafa] tabular-nums">
                                     62
-                                </span>
+                                </div>
                             </div>
                         </div>
-                        <div className="flex items-center justify-between pt-1 text-[11px] leading-[14px] font-medium tracking-[0.02em] text-[#a1a1aa]">
-                            <span>Total: 114 open tickets</span>
-                            <span className="flex items-center gap-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#ef4444]">
-                                <span className="material-symbols-outlined text-[14px]">
-                                    priority_high
-                                </span>
-                                2 Critical Exploitable
-                            </span>
-                        </div>
+                        <span className="text-[12px] text-[#71717a]">
+                            114 total open tickets
+                        </span>
                     </div>
 
-                    {/* Card 4: Mean Time to Remediate (MTTR) */}
-                    <div className="group relative flex flex-col justify-between gap-3 overflow-hidden rounded-xl bg-[#09090b] p-4 shadow-sm transition-shadow hover:shadow-md">
-                        <div className="flex items-start justify-between">
-                            <div className="flex flex-col">
-                                <span className="text-[11px] leading-[14px] font-medium tracking-wider text-[#a1a1aa] uppercase">
-                                    Remediation Velocity
-                                </span>
-                                <span className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-semibold tracking-[-0.01em] text-[#fafafa]">
-                                    MTTR
-                                </span>
-                            </div>
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#18181b] text-[#a78bfa] transition-transform group-hover:scale-105">
-                                <span className="material-symbols-outlined text-[20px]">
-                                    timer
-                                </span>
-                            </div>
-                        </div>
-                        <div className="flex items-baseline justify-between">
-                            <div className="flex items-baseline gap-1.5">
-                                <span className="font-['Hanken_Grotesk',sans-serif] text-[30px] leading-[36px] font-bold tracking-[-0.02em] text-[#fafafa]">
-                                    4.2
-                                </span>
-                                <span className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-semibold text-[#a1a1aa]">
-                                    Days
-                                </span>
-                            </div>
-                            <span className="rounded bg-[#18181b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#a78bfa]">
-                                94% SLA Met
+                    {/* Card 4: MTTR */}
+                    <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#18181b] bg-[#09090b] p-5">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[13px] font-medium text-[#a1a1aa]">
+                                Mean Time to Remediate
+                            </span>
+                            <span className="rounded bg-[#18181b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#a78bfa]">
+                                94% SLA
                             </span>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 pt-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-medium text-[#a1a1aa]">
-                            <div className="flex items-center justify-between rounded bg-[#0f0f12] p-1.5">
-                                <span className="font-bold text-[#ef4444]">
-                                    High:
-                                </span>
-                                <span className="font-semibold text-[#fafafa]">
-                                    18h avg
-                                </span>
-                            </div>
-                            <div className="flex items-center justify-between rounded bg-[#0f0f12] p-1.5">
-                                <span className="font-bold text-[#71717a]">
-                                    Med:
-                                </span>
-                                <span className="font-semibold text-[#fafafa]">
-                                    3.8d avg
-                                </span>
-                            </div>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="font-['Hanken_Grotesk',sans-serif] text-[30px] leading-[36px] font-bold tracking-[-0.02em] text-[#fafafa] tabular-nums">
+                                4.2
+                            </span>
+                            <span className="text-[14px] font-medium text-[#a1a1aa]">
+                                Days
+                            </span>
                         </div>
+                        <span className="text-[12px] text-[#71717a]">
+                            High: 18h avg • Med: 3.8d avg
+                        </span>
                     </div>
                 </div>
 
                 {/* 2. Two-Column Analytical Section */}
                 <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
                     {/* Left Column: Vulnerability Trend Over Time */}
-                    <div className="flex flex-col justify-between gap-3 rounded-xl bg-[#09090b] p-4 shadow-sm lg:col-span-7">
+                    <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#18181b] bg-[#09090b] p-5 lg:col-span-7">
                         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                            <div className="flex flex-col">
-                                <div className="flex items-center gap-2">
-                                    <h2 className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-bold tracking-[-0.01em] text-[#fafafa]">
-                                        Vulnerability Trend Over Time
-                                    </h2>
-                                    <span className="rounded bg-[#18181b] px-1.5 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-semibold text-[#fafafa] uppercase">
-                                        Burndown
-                                    </span>
-                                </div>
-                                <p className="text-[11px] leading-[14px] font-medium tracking-[0.02em] text-[#a1a1aa]">
-                                    Weekly release velocity vs identified threat
-                                    delta
+                            <div>
+                                <h2 className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-bold tracking-[-0.01em] text-[#fafafa]">
+                                    Vulnerability Trend Over Time
+                                </h2>
+                                <p className="text-[12px] text-[#a1a1aa]">
+                                    Release velocity vs identified threat delta
                                 </p>
                             </div>
                             <div className="inline-flex self-start rounded-lg bg-[#0f0f12] p-1 sm:self-auto">
@@ -589,9 +493,9 @@ export default function GlobalPage() {
                                         key={tab.key}
                                         type="button"
                                         onClick={() => setTimeframe(tab.key)}
-                                        className={`cursor-pointer px-3 py-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] transition-all ${
+                                        className={`cursor-pointer rounded px-3 py-1 text-[12px] transition-colors ${
                                             timeframe === tab.key
-                                                ? 'rounded bg-[#09090b] font-semibold text-[#fafafa] shadow-sm'
+                                                ? 'bg-[#18181b] font-semibold text-[#fafafa]'
                                                 : 'font-medium text-[#a1a1aa] hover:text-[#fafafa]'
                                         }`}
                                     >
@@ -601,39 +505,39 @@ export default function GlobalPage() {
                             </div>
                         </div>
 
-                        {/* Legend Pills */}
-                        <div className="flex flex-wrap items-center gap-3 py-1">
-                            <div className="flex items-center gap-2 rounded bg-[#3b1111]/30 px-2.5 py-1">
+                        {/* Clean Inline Legend */}
+                        <div className="flex flex-wrap items-center gap-5 text-[12px]">
+                            <span className="inline-flex items-center gap-2 text-[#fafafa]">
                                 <span className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />
-                                <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold text-[#ef4444]">
+                                <span className="font-semibold text-[#ef4444]">
                                     High: {trend.highCount}
                                 </span>
-                                <span className="text-[11px] text-[#ef4444]">
+                                <span className="text-[#ef4444]/80">
                                     {trend.highDelta}
                                 </span>
-                            </div>
-                            <div className="flex items-center gap-2 rounded bg-[#18181b] px-2.5 py-1">
+                            </span>
+                            <span className="inline-flex items-center gap-2 text-[#fafafa]">
                                 <span className="h-2.5 w-2.5 rounded-full bg-[#71717a]" />
-                                <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold text-[#fafafa]">
+                                <span className="font-semibold">
                                     Medium: {trend.medCount}
                                 </span>
-                                <span className="text-[11px] text-[#a1a1aa]">
+                                <span className="text-[#a1a1aa]">
                                     {trend.medDelta}
                                 </span>
-                            </div>
-                            <div className="flex items-center gap-2 rounded bg-[#121215] px-2.5 py-1">
+                            </span>
+                            <span className="inline-flex items-center gap-2 text-[#fafafa]">
                                 <span className="h-2.5 w-2.5 rounded-full bg-[#065f46]" />
-                                <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold text-[#fafafa]">
+                                <span className="font-semibold">
                                     Low: {trend.lowCount}
                                 </span>
-                                <span className="text-[11px] text-[#a1a1aa]">
+                                <span className="text-[#a1a1aa]">
                                     {trend.lowDelta}
                                 </span>
-                            </div>
+                            </span>
                         </div>
 
-                        {/* Multi-Line Trend Chart SVG Graphic */}
-                        <div className="relative h-[240px] w-full pt-4">
+                        {/* Trend Chart SVG */}
+                        <div className="relative h-[220px] w-full pt-2">
                             <svg
                                 className="h-full w-full overflow-visible"
                                 preserveAspectRatio="none"
@@ -659,36 +563,19 @@ export default function GlobalPage() {
                                         />
                                     </linearGradient>
                                 </defs>
-                                <line
-                                    className="text-[#18181b]"
-                                    stroke="currentColor"
-                                    strokeDasharray="3 3"
-                                    strokeWidth="1"
-                                    x1="0"
-                                    x2="680"
-                                    y1="30"
-                                    y2="30"
-                                />
-                                <line
-                                    className="text-[#18181b]"
-                                    stroke="currentColor"
-                                    strokeDasharray="3 3"
-                                    strokeWidth="1"
-                                    x1="0"
-                                    x2="680"
-                                    y1="80"
-                                    y2="80"
-                                />
-                                <line
-                                    className="text-[#18181b]"
-                                    stroke="currentColor"
-                                    strokeDasharray="3 3"
-                                    strokeWidth="1"
-                                    x1="0"
-                                    x2="680"
-                                    y1="130"
-                                    y2="130"
-                                />
+                                {[30, 80, 130].map((y) => (
+                                    <line
+                                        key={y}
+                                        className="text-[#18181b]"
+                                        stroke="currentColor"
+                                        strokeDasharray="3 3"
+                                        strokeWidth="1"
+                                        x1="0"
+                                        x2="680"
+                                        y1={y}
+                                        y2={y}
+                                    />
+                                ))}
                                 <line
                                     className="text-[#1e1e22]"
                                     stroke="currentColor"
@@ -699,86 +586,48 @@ export default function GlobalPage() {
                                     y2="180"
                                 />
 
-                                <line
-                                    className="text-[#c4b5fd]"
-                                    stroke="currentColor"
-                                    strokeDasharray="4 2"
-                                    strokeWidth="1.5"
-                                    x1="160"
-                                    x2="160"
-                                    y1="15"
-                                    y2="180"
-                                />
-                                <rect
-                                    className="fill-[#18181b]"
-                                    height="18"
-                                    rx="3"
-                                    width="50"
-                                    x="135"
-                                    y="6"
-                                />
-                                <text
-                                    className="fill-[#a78bfa] font-['JetBrains_Mono',monospace] text-[10px] font-bold"
-                                    textAnchor="middle"
-                                    x="160"
-                                    y="19"
-                                >
-                                    v2.7
-                                </text>
-
-                                <line
-                                    className="text-[#c4b5fd]"
-                                    stroke="currentColor"
-                                    strokeDasharray="4 2"
-                                    strokeWidth="1.5"
-                                    x1="380"
-                                    x2="380"
-                                    y1="15"
-                                    y2="180"
-                                />
-                                <rect
-                                    className="fill-[#18181b]"
-                                    height="18"
-                                    rx="3"
-                                    width="70"
-                                    x="345"
-                                    y="6"
-                                />
-                                <text
-                                    className="fill-[#a78bfa] font-['JetBrains_Mono',monospace] text-[10px] font-bold"
-                                    textAnchor="middle"
-                                    x="380"
-                                    y="19"
-                                >
-                                    v2.8-RC
-                                </text>
-
-                                <line
-                                    className="text-[#6ee7b7]"
-                                    stroke="currentColor"
-                                    strokeDasharray="4 2"
-                                    strokeWidth="1.5"
-                                    x1="580"
-                                    x2="580"
-                                    y1="15"
-                                    y2="180"
-                                />
-                                <rect
-                                    className="fill-[#065f46]"
-                                    height="18"
-                                    rx="3"
-                                    width="80"
-                                    x="540"
-                                    y="6"
-                                />
-                                <text
-                                    className="fill-[#001a12] font-['JetBrains_Mono',monospace] text-[10px] font-bold"
-                                    textAnchor="middle"
-                                    x="580"
-                                    y="19"
-                                >
-                                    v2.8-Prod
-                                </text>
+                                {/* Release Markers */}
+                                {[
+                                    {
+                                        x: 160,
+                                        label: 'v2.7',
+                                        lineClass: 'text-[#c4b5fd]/50',
+                                        textClass: 'fill-[#a78bfa]',
+                                    },
+                                    {
+                                        x: 380,
+                                        label: 'v2.8-RC',
+                                        lineClass: 'text-[#c4b5fd]/50',
+                                        textClass: 'fill-[#a78bfa]',
+                                    },
+                                    {
+                                        x: 580,
+                                        label: 'v2.8-Prod',
+                                        lineClass: 'text-[#6ee7b7]/50',
+                                        textClass: 'fill-[#34d399]',
+                                    },
+                                ].map((marker) => (
+                                    <g key={marker.label}>
+                                        <line
+                                            className={marker.lineClass}
+                                            stroke="currentColor"
+                                            strokeDasharray="4 3"
+                                            strokeWidth="1"
+                                            x1={marker.x}
+                                            x2={marker.x}
+                                            y1="18"
+                                            y2="180"
+                                        />
+                                        <text
+                                            className={`${marker.textClass} font-['JetBrains_Mono',monospace] text-[10px] font-semibold`}
+                                            textAnchor="middle"
+                                            x={marker.x}
+                                            y="12"
+                                        >
+                                            {marker.label}
+                                        </text>
+                                    </g>
+                                ))}
 
                                 <path
                                     d={trend.highArea}
@@ -829,13 +678,13 @@ export default function GlobalPage() {
                                 />
                             </svg>
 
-                            <div className="flex items-center justify-between px-1 pt-2 font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
+                            <div className="flex items-center justify-between px-1 pt-2 font-['JetBrains_Mono',monospace] text-[11px] text-[#71717a]">
                                 {trend.labels.map((label, idx) => (
                                     <span
                                         key={label}
                                         className={
                                             idx === trend.labels.length - 1
-                                                ? 'font-bold text-[#fafafa]'
+                                                ? 'font-semibold text-[#fafafa]'
                                                 : ''
                                         }
                                     >
@@ -845,9 +694,9 @@ export default function GlobalPage() {
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-between border-t border-[#27272a]/10 pt-2 text-[11px] leading-[14px] font-medium tracking-[0.02em] text-[#a1a1aa]">
-                            <span className="flex items-center gap-1">
-                                <span className="material-symbols-outlined text-[14px] text-[#34d399]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#18181b] pt-3 text-[12px] text-[#a1a1aa]">
+                            <span className="flex items-center gap-1.5">
+                                <span className="material-symbols-outlined text-[15px] text-[#34d399]">
                                     check_circle
                                 </span>
                                 {trend.summary}
@@ -855,89 +704,52 @@ export default function GlobalPage() {
                             <Link
                                 href="/vulnerability"
                                 prefetch
-                                className="flex items-center gap-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#a78bfa] hover:underline"
+                                className="flex items-center gap-1 font-medium text-[#a78bfa] hover:underline"
                             >
-                                Full Audit Logs{' '}
-                                <span className="material-symbols-outlined text-[14px]">
+                                Full Audit Logs
+                                <span className="material-symbols-outlined text-[15px]">
                                     arrow_forward
                                 </span>
                             </Link>
                         </div>
                     </div>
 
-                    {/* Right Column: OWASP Top 10 Attack Vector Distribution */}
-                    <div className="flex flex-col justify-between gap-3 rounded-xl bg-[#09090b] p-4 shadow-sm lg:col-span-5">
+                    {/* Right Column: OWASP Top 10 */}
+                    <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#18181b] bg-[#09090b] p-5 lg:col-span-5">
                         <div className="flex items-start justify-between">
-                            <div className="flex flex-col">
+                            <div>
                                 <h2 className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-bold tracking-[-0.01em] text-[#fafafa]">
                                     OWASP Top 10 Vectors
                                 </h2>
-                                <p className="text-[11px] leading-[14px] font-medium tracking-[0.02em] text-[#a1a1aa]">
-                                    Vulnerability classification across audited
-                                    microservices
+                                <p className="text-[12px] text-[#a1a1aa]">
+                                    Classification across audited microservices
                                 </p>
                             </div>
-                            <span className="rounded bg-[#121215] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#fafafa]">
+                            <span className="rounded bg-[#121215] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] font-medium text-[#a1a1aa]">
                                 2024 Scope
                             </span>
                         </div>
 
-                        <div className="flex flex-col gap-3 py-1">
-                            {[
-                                {
-                                    code: 'A01',
-                                    title: 'Broken Access Control',
-                                    pct: '38%',
-                                    codeColor: 'text-[#ef4444]',
-                                    barColor: 'bg-[#ef4444]',
-                                },
-                                {
-                                    code: 'A03',
-                                    title: 'Injection (SQL / Command)',
-                                    pct: '24%',
-                                    codeColor: 'text-[#a78bfa]',
-                                    barColor: 'bg-[#7c3aed]',
-                                },
-                                {
-                                    code: 'A05',
-                                    title: 'Security Misconfiguration',
-                                    pct: '18%',
-                                    codeColor: 'text-[#71717a]',
-                                    barColor: 'bg-[#71717a]',
-                                },
-                                {
-                                    code: 'A02',
-                                    title: 'Cryptographic Failures',
-                                    pct: '12%',
-                                    codeColor: 'text-[#34d399]',
-                                    barColor: 'bg-[#065f46]',
-                                },
-                                {
-                                    code: 'A10',
-                                    title: 'Server-Side Request Forgery',
-                                    pct: '8%',
-                                    codeColor: 'text-[#52525b]',
-                                    barColor: 'bg-[#52525b]',
-                                },
-                            ].map((vec) => (
+                        <div className="flex flex-col gap-3.5">
+                            {OWASP_VECTORS.map((vec) => (
                                 <div
                                     key={vec.code}
-                                    className="flex flex-col gap-1"
+                                    className="flex flex-col gap-1.5"
                                 >
-                                    <div className="flex items-center justify-between text-[12px] leading-[16px]">
-                                        <span className="flex items-center gap-1.5 font-medium text-[#fafafa]">
+                                    <div className="flex items-center justify-between text-[13px]">
+                                        <span className="flex items-center gap-2 font-medium text-[#fafafa]">
                                             <span
-                                                className={`font-['JetBrains_Mono',monospace] text-[10px] font-bold ${vec.codeColor}`}
+                                                className={`font-['JetBrains_Mono',monospace] text-[11px] font-bold ${vec.codeColor}`}
                                             >
                                                 {vec.code}
                                             </span>
                                             {vec.title}
                                         </span>
-                                        <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold text-[#fafafa]">
+                                        <span className="font-['JetBrains_Mono',monospace] text-[12px] font-semibold text-[#fafafa] tabular-nums">
                                             {vec.pct}
                                         </span>
                                     </div>
-                                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#18181b]">
+                                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#18181b]">
                                         <div
                                             className={`h-full rounded-full ${vec.barColor}`}
                                             style={{ width: vec.pct }}
@@ -947,54 +759,33 @@ export default function GlobalPage() {
                             ))}
                         </div>
 
-                        <div className="flex items-start gap-2.5 rounded-lg bg-[#0f0f12] p-3">
-                            <span className="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-[#a78bfa]">
-                                insights
-                            </span>
-                            <div className="flex flex-col">
-                                <span className="text-[11px] leading-[14px] font-semibold tracking-wider text-[#a1a1aa] uppercase">
-                                    Triage Notice
-                                </span>
-                                <span className="text-[12px] leading-relaxed font-medium text-[#fafafa]">
-                                    <strong className="font-bold text-[#ef4444]">
-                                        82% of High vulnerabilities
-                                    </strong>{' '}
-                                    are concentrated in{' '}
-                                    <span className="underline decoration-[#a78bfa]/40">
-                                        Auth
-                                    </span>{' '}
-                                    and{' '}
-                                    <span className="underline decoration-[#a78bfa]/40">
-                                        API Gateway
-                                    </span>{' '}
-                                    microservices.
-                                </span>
-                            </div>
+                        <div className="rounded-lg bg-[#0f0f12] px-3.5 py-2.5 text-[12px] leading-relaxed text-[#a1a1aa]">
+                            <strong className="font-semibold text-[#ef4444]">
+                                82% of High vulnerabilities
+                            </strong>{' '}
+                            are concentrated in{' '}
+                            <span className="text-[#fafafa]">Auth</span> and{' '}
+                            <span className="text-[#fafafa]">API Gateway</span>{' '}
+                            microservices.
                         </div>
                     </div>
                 </div>
 
                 {/* 3. Project Security Health Table */}
-                <div className="flex flex-col overflow-hidden rounded-xl bg-[#09090b] shadow-sm">
-                    <div className="flex flex-col justify-between gap-3 bg-[#09090b] p-4 sm:flex-row sm:items-center">
+                <div className="flex flex-col overflow-hidden rounded-xl border border-[#18181b] bg-[#09090b]">
+                    <div className="flex flex-col justify-between gap-3 border-b border-[#18181b] p-5 sm:flex-row sm:items-center">
                         <div className="flex items-center gap-3">
-                            <div className="flex flex-col">
-                                <h3 className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-bold tracking-[-0.01em] text-[#fafafa]">
-                                    Project Security Health
-                                </h3>
-                                <span className="text-[11px] leading-[14px] font-medium tracking-[0.02em] text-[#a1a1aa]">
-                                    Live scope boundary telemetry across
-                                    repository targets
-                                </span>
-                            </div>
-                            <span className="rounded bg-[#18181b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold text-[#a78bfa]">
-                                {filteredProjects.length} Active Scopes
+                            <h3 className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-bold tracking-[-0.01em] text-[#fafafa]">
+                                Project Security Health
+                            </h3>
+                            <span className="rounded bg-[#18181b] px-2.5 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#a78bfa]">
+                                {filteredProjects.length} Active
                             </span>
                         </div>
 
                         <div className="flex items-center gap-2">
                             <div className="relative flex items-center">
-                                <span className="material-symbols-outlined absolute left-2.5 text-[18px] text-[#52525b]">
+                                <span className="material-symbols-outlined absolute left-3 text-[18px] text-[#52525b]">
                                     search
                                 </span>
                                 <input
@@ -1003,21 +794,19 @@ export default function GlobalPage() {
                                     onChange={(e) =>
                                         setSearchQuery(e.target.value)
                                     }
-                                    placeholder="Filter projects or environments..."
-                                    className="w-56 rounded bg-[#0f0f12] py-1.5 pr-3 pl-8 text-[12px] leading-[16px] text-[#fafafa] placeholder-[#a1a1aa]/60 transition-all focus:bg-[#09090b] focus:outline-none sm:w-64"
+                                    placeholder="Filter projects or env..."
+                                    className="w-52 rounded-lg bg-[#0f0f12] py-1.5 pr-3 pl-9 text-[12px] text-[#fafafa] placeholder-[#71717a] focus:outline-none sm:w-64"
                                 />
                             </div>
                             <button
                                 type="button"
                                 onClick={cycleEnvFilter}
-                                className="flex cursor-pointer items-center gap-1 rounded bg-[#18181b] px-3 py-1.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#fafafa] transition-colors hover:bg-[#121215]"
+                                className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#18181b] px-3 py-1.5 text-[12px] font-medium text-[#fafafa] transition-colors hover:bg-[#121215]"
                             >
                                 <span className="material-symbols-outlined text-[16px]">
                                     tune
                                 </span>
-                                <span className="hidden sm:inline">
-                                    Filter: {envFilter}
-                                </span>
+                                <span>Filter: {envFilter}</span>
                             </button>
                         </div>
                     </div>
@@ -1025,31 +814,25 @@ export default function GlobalPage() {
                     <div className="w-full overflow-x-auto">
                         <table className="w-full border-collapse text-left">
                             <thead>
-                                <tr className="bg-[#0f0f12] font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] tracking-wider text-[#a1a1aa] uppercase select-none">
-                                    <th className="px-4 py-3 font-semibold">
-                                        Project Name / Repository
-                                    </th>
-                                    <th className="px-4 py-3 font-semibold">
-                                        Environment
-                                    </th>
-                                    <th className="px-4 py-3 text-right font-semibold">
+                                <tr className="bg-[#0f0f12] text-[12px] font-medium text-[#a1a1aa] select-none">
+                                    <th className="px-5 py-3">Project</th>
+                                    <th className="px-4 py-3">Environment</th>
+                                    <th className="px-4 py-3 text-right">
                                         Endpoints
                                     </th>
-                                    <th className="min-w-[200px] px-6 py-3 font-semibold">
+                                    <th className="min-w-[190px] px-5 py-3">
                                         Risk Distribution (H / M / L)
                                     </th>
-                                    <th className="px-4 py-3 text-center font-semibold">
+                                    <th className="px-4 py-3 text-center">
                                         Score
                                     </th>
-                                    <th className="px-4 py-3 font-semibold">
-                                        Last Pentest
-                                    </th>
-                                    <th className="px-4 py-3 text-right font-semibold">
+                                    <th className="px-4 py-3">Last Pentest</th>
+                                    <th className="px-5 py-3 text-right">
                                         Actions
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-[#121215] text-[12px] leading-[16px] text-[#fafafa]">
+                            <tbody className="divide-y divide-[#121215] text-[13px] text-[#fafafa]">
                                 {filteredProjects.map((row) => {
                                     const total =
                                         row.high + row.med + row.low || 1;
@@ -1068,39 +851,39 @@ export default function GlobalPage() {
                                             key={row.id}
                                             className="group transition-colors hover:bg-[#0f0f12]/60"
                                         >
-                                            <td className="px-4 py-3.5">
+                                            <td className="px-5 py-3.5">
                                                 <div className="flex items-center gap-3">
                                                     <div
-                                                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[#18181b] ${row.iconColor}`}
+                                                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#18181b] ${row.iconColor}`}
                                                     >
                                                         <span className="material-symbols-outlined text-[18px]">
                                                             {row.icon}
                                                         </span>
                                                     </div>
                                                     <div className="flex min-w-0 flex-col">
-                                                        <span className="truncate font-['Hanken_Grotesk',sans-serif] text-[14px] font-bold text-[#fafafa] transition-colors group-hover:text-[#a78bfa]">
+                                                        <span className="truncate font-['Hanken_Grotesk',sans-serif] text-[14px] font-semibold text-[#fafafa] transition-colors group-hover:text-[#a78bfa]">
                                                             {row.name}
                                                         </span>
-                                                        <span className="truncate font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
+                                                        <span className="truncate font-['JetBrains_Mono',monospace] text-[11px] text-[#71717a]">
                                                             {row.repo}
                                                         </span>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap">
-                                                <span className="inline-flex items-center gap-1.5 rounded bg-[#18181b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#fafafa]">
+                                                <span className="inline-flex items-center gap-1.5 rounded bg-[#18181b] px-2.5 py-1 text-[12px] font-medium text-[#fafafa]">
                                                     <span
                                                         className={`h-1.5 w-1.5 rounded-full ${row.envDot}`}
                                                     />
                                                     {row.env}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3.5 text-right font-['JetBrains_Mono',monospace] text-[13px] leading-[18px] font-semibold text-[#fafafa]">
+                                            <td className="px-4 py-3.5 text-right font-['JetBrains_Mono',monospace] text-[13px] font-semibold text-[#fafafa] tabular-nums">
                                                 {row.endpoints}
                                             </td>
-                                            <td className="px-6 py-3.5">
+                                            <td className="px-5 py-3.5">
                                                 <div className="flex flex-col gap-1.5">
-                                                    <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#121215]">
+                                                    <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#121215]">
                                                         <div
                                                             className="bg-[#ef4444]"
                                                             style={{
@@ -1123,20 +906,20 @@ export default function GlobalPage() {
                                                             title={`${row.low} Low`}
                                                         />
                                                     </div>
-                                                    <div className="flex items-center gap-3 font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
+                                                    <div className="flex items-center gap-3 font-['JetBrains_Mono',monospace] text-[11px] tabular-nums">
                                                         <span
                                                             className={
                                                                 row.high > 0
-                                                                    ? 'font-bold text-[#ef4444]'
-                                                                    : 'font-bold text-[#a1a1aa]'
+                                                                    ? 'font-semibold text-[#ef4444]'
+                                                                    : 'text-[#a1a1aa]'
                                                             }
                                                         >
                                                             {row.high}H
                                                         </span>
-                                                        <span className="font-bold text-[#71717a]">
+                                                        <span className="text-[#71717a]">
                                                             {row.med}M
                                                         </span>
-                                                        <span className="font-bold text-[#34d399]">
+                                                        <span className="text-[#34d399]">
                                                             {row.low}L
                                                         </span>
                                                     </div>
@@ -1144,14 +927,14 @@ export default function GlobalPage() {
                                             </td>
                                             <td className="px-4 py-3.5 text-center whitespace-nowrap">
                                                 <span
-                                                    className={`inline-flex items-center rounded-full px-2.5 py-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold ${row.scoreBadgeClass}`}
+                                                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] font-bold tabular-nums ${row.scoreBadgeClass}`}
                                                 >
                                                     {row.score}%
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] whitespace-nowrap text-[#a1a1aa]">
+                                            <td className="px-4 py-3.5 text-[12px] whitespace-nowrap text-[#a1a1aa]">
                                                 {row.livePulse ? (
-                                                    <span className="flex items-center gap-1.5">
+                                                    <span className="flex items-center gap-1.5 text-[#fafafa]">
                                                         <span className="h-2 w-2 animate-pulse rounded-full bg-[#a78bfa]" />
                                                         {row.lastPentest}
                                                     </span>
@@ -1159,7 +942,7 @@ export default function GlobalPage() {
                                                     row.lastPentest
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                                            <td className="px-5 py-3.5 text-right whitespace-nowrap">
                                                 <div className="inline-flex items-center gap-1.5">
                                                     <button
                                                         type="button"
@@ -1168,7 +951,7 @@ export default function GlobalPage() {
                                                                 row.id,
                                                             )
                                                         }
-                                                        className="flex cursor-pointer items-center gap-1 rounded bg-[#18181b] px-2.5 py-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#fafafa] transition-colors hover:bg-[#a78bfa] hover:text-[#0a0012]"
+                                                        className="flex cursor-pointer items-center gap-1 rounded-md bg-[#18181b] px-2.5 py-1 text-[12px] font-medium text-[#fafafa] transition-colors hover:bg-[#a78bfa] hover:text-[#0a0012]"
                                                         title="Initiate instant vulnerability assessment"
                                                     >
                                                         <span
@@ -1189,7 +972,7 @@ export default function GlobalPage() {
                                                     <Link
                                                         href="/vulnerability"
                                                         prefetch
-                                                        className="rounded p-1 text-[#a1a1aa] transition-colors hover:bg-[#121215] hover:text-[#fafafa]"
+                                                        className="rounded-md p-1.5 text-[#a1a1aa] transition-colors hover:bg-[#121215] hover:text-[#fafafa]"
                                                         title="View Detailed Findings"
                                                     >
                                                         <span className="material-symbols-outlined text-[18px]">
@@ -1199,7 +982,7 @@ export default function GlobalPage() {
                                                     <Link
                                                         href="/report"
                                                         prefetch
-                                                        className="rounded p-1 text-[#a1a1aa] transition-colors hover:bg-[#121215] hover:text-[#fafafa]"
+                                                        className="rounded-md p-1.5 text-[#a1a1aa] transition-colors hover:bg-[#121215] hover:text-[#fafafa]"
                                                         title="Download Executive Brief"
                                                     >
                                                         <span className="material-symbols-outlined text-[18px]">
@@ -1215,7 +998,7 @@ export default function GlobalPage() {
                                     <tr>
                                         <td
                                             colSpan={7}
-                                            className="px-4 py-8 text-center text-[#a1a1aa]"
+                                            className="px-5 py-8 text-center text-[#a1a1aa]"
                                         >
                                             No scoped projects match &ldquo;
                                             {searchQuery}&rdquo;.
@@ -1226,13 +1009,13 @@ export default function GlobalPage() {
                         </table>
                     </div>
 
-                    {/* Table Footer / Pagination */}
-                    <div className="flex flex-col items-center justify-between gap-3 bg-[#0f0f12]/40 p-4 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#a1a1aa] sm:flex-row">
+                    {/* Footer / Pagination */}
+                    <div className="flex flex-col items-center justify-between gap-3 border-t border-[#18181b] bg-[#0f0f12]/40 px-5 py-3.5 text-[12px] text-[#a1a1aa] sm:flex-row">
                         <span>
                             Showing {filteredProjects.length} of 18 active
                             infrastructure projects
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5">
                             <button
                                 type="button"
                                 disabled={currentPage === 1}
@@ -1241,7 +1024,7 @@ export default function GlobalPage() {
                                 }
                                 className={`rounded bg-[#121215] px-2.5 py-1 text-[#fafafa] transition-colors ${
                                     currentPage === 1
-                                        ? 'cursor-not-allowed opacity-60'
+                                        ? 'cursor-not-allowed opacity-50'
                                         : 'cursor-pointer hover:bg-[#18181b]'
                                 }`}
                             >
@@ -1252,9 +1035,9 @@ export default function GlobalPage() {
                                     key={page}
                                     type="button"
                                     onClick={() => setCurrentPage(page)}
-                                    className={`cursor-pointer rounded px-2 py-0.5 transition-colors ${
+                                    className={`cursor-pointer rounded px-2.5 py-1 transition-colors ${
                                         currentPage === page
-                                            ? 'bg-[#18181b] font-bold text-[#a78bfa]'
+                                            ? 'bg-[#18181b] font-semibold text-[#a78bfa]'
                                             : 'text-[#fafafa] hover:bg-[#121215]'
                                     }`}
                                 >
@@ -1269,7 +1052,7 @@ export default function GlobalPage() {
                                 }
                                 className={`rounded bg-[#121215] px-2.5 py-1 text-[#fafafa] transition-colors ${
                                     currentPage === 3
-                                        ? 'cursor-not-allowed opacity-60'
+                                        ? 'cursor-not-allowed opacity-50'
                                         : 'cursor-pointer hover:bg-[#18181b]'
                                 }`}
                             >

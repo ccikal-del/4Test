@@ -58,7 +58,7 @@ const INITIAL_TARGETS: TargetItem[] = [
         name: 'Payments Worker RPC',
         url: 'https://payments-worker.intranet.priv/rpc',
         icon: 'sync_alt',
-        iconBgClass: 'bg-[#bbf7d0] text-[#34d399]',
+        iconBgClass: 'bg-[#18181b] text-[#34d399]',
         scopeType: 'Microservice RPC',
         env: 'Prod',
         cidr: '10.240.9.112',
@@ -229,181 +229,135 @@ export default function ManagementPage() {
     return (
         <div className="flex w-full flex-col">
             <Head title="Target Management" />
-            <div className="flex flex-col gap-6 p-4 lg:p-8">
-                {/* Header Block */}
-                <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
-                    <div className="flex flex-col">
-                        <div className="flex items-center gap-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold tracking-wider text-[#34d399] uppercase">
-                            <span className="material-symbols-outlined text-[15px]">
-                                verified_user
-                            </span>
-                            <span>
-                                Access Control Layer • Zero Trust Perimeter
-                            </span>
-                        </div>
-                        <h1 className="mt-1 font-['Hanken_Grotesk',sans-serif] text-[22px] leading-[28px] font-bold tracking-[-0.015em] text-[#fafafa]">
-                            Target Scope Management &amp; Allowlist Controls
+            <div className="flex flex-col gap-6 px-4 py-6 lg:px-8">
+                {/* Header */}
+                <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+                    <div>
+                        <h1 className="font-['Hanken_Grotesk',sans-serif] text-[26px] leading-[32px] font-bold tracking-[-0.02em] text-[#fafafa]">
+                            Target Scope Management
                         </h1>
-                        <p className="max-w-3xl text-[13px] leading-[18px] text-[#a1a1aa]">
-                            Define and manage verified internal target
-                            boundaries. External domain scanning is strictly
-                            isolated and restricted.
+                        <p className="mt-1 font-['Inter',sans-serif] text-[14px] text-[#a1a1aa]">
+                            Manage verified internal target boundaries and
+                            RFC-1918 allowlist controls.
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2 rounded-lg bg-[#09090b] p-1.5 shadow-sm">
-                        <div className="flex items-center gap-2 rounded bg-[#0f0f12] px-3 py-1">
+                    <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                        <div className="flex items-center gap-2 rounded-lg bg-[#18181b] px-3 py-2 text-[12px] font-medium text-[#fafafa]">
                             <span className="h-2 w-2 animate-pulse rounded-full bg-[#a78bfa]" />
-                            <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#fafafa]">
-                                {23 + targets.length} In-Scope Hosts
-                            </span>
+                            <span>{23 + targets.length} In-Scope Hosts</span>
                         </div>
-                        <div className="flex items-center gap-1.5 rounded bg-[#0f0f12] px-3 py-1 text-[#34d399]">
+                        <div className="flex items-center gap-1.5 rounded-lg bg-[#18181b] px-3 py-2 text-[12px] font-medium text-[#34d399]">
                             <span className="material-symbols-outlined text-[16px]">
                                 lock
                             </span>
-                            <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold">
-                                100% RFC-1918 Bound
-                            </span>
+                            <span>100% RFC-1918 Bound</span>
                         </div>
                     </div>
                 </div>
 
-                {/* 1. Strict Scope Policy Callout Banner */}
-                <section className="relative overflow-hidden rounded-xl bg-[#09090b] p-4 shadow-sm">
-                    <div className="absolute top-0 bottom-0 left-0 w-1.5 bg-[#a78bfa]" />
-                    <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-                        <div className="flex items-start gap-3">
-                            <div className="flex shrink-0 items-center justify-center rounded-lg bg-[#18181b] p-2.5 text-[#a78bfa]">
-                                <span className="material-symbols-outlined text-[24px]">
-                                    gshield
-                                </span>
-                            </div>
-                            <div className="flex flex-col">
-                                <div className="flex items-center gap-2">
-                                    <span className="font-['Hanken_Grotesk',sans-serif] text-[15px] font-semibold text-[#fafafa]">
-                                        Internal Scope Enforcement Active
-                                    </span>
-                                    <span className="rounded bg-[#18181b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-bold tracking-wide text-[#a78bfa]">
-                                        AUTO-DROP ENGINE ON
-                                    </span>
-                                </div>
-                                <p className="mt-1 max-w-4xl text-[13px] leading-relaxed text-[#a1a1aa]">
-                                    Only RFC 1918 private subnets (
-                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#fafafa]">
-                                        10.0.0.0/8
-                                    </span>
-                                    ,{' '}
-                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#fafafa]">
-                                        172.16.0.0/12
-                                    </span>
-                                    ,{' '}
-                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#fafafa]">
-                                        192.168.0.0/16
-                                    </span>
-                                    ) and verified{' '}
-                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#fafafa]">
-                                        *.corp.internal
-                                    </span>{' '}
-                                    /{' '}
-                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#fafafa]">
-                                        *.corp.local
-                                    </span>{' '}
-                                    domains are permitted. Any external public
-                                    FQDN or egress attempt will be automatically
-                                    rejected by the packet governor.
-                                </p>
-                            </div>
+                {/* 1. Compact Scope Policy Notice */}
+                <section className="flex flex-col justify-between gap-3 rounded-xl border border-[#18181b] border-l-2 border-l-[#a78bfa] bg-[#09090b] p-4 lg:flex-row lg:items-center">
+                    <div className="flex items-start gap-3">
+                        <span className="material-symbols-outlined mt-0.5 text-[20px] text-[#a78bfa]">
+                            gshield
+                        </span>
+                        <div className="text-[13px] leading-relaxed text-[#a1a1aa]">
+                            <span className="font-semibold text-[#fafafa]">
+                                Internal Scope Enforcement Active:
+                            </span>{' '}
+                            Only RFC-1918 subnets (
+                            <span className="font-['JetBrains_Mono',monospace] text-[12px] text-[#fafafa]">
+                                10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16
+                            </span>
+                            ) and{' '}
+                            <span className="font-['JetBrains_Mono',monospace] text-[12px] text-[#fafafa]">
+                                *.corp.internal / *.corp.local
+                            </span>{' '}
+                            are permitted. External hosts are auto-dropped.
                         </div>
-
-                        <div className="flex shrink-0 items-center gap-2 self-start lg:self-center">
-                            <div className="flex flex-col text-right">
-                                <span className="text-[11px] leading-[14px] font-medium text-[#a1a1aa]">
-                                    Boundary Auditor
-                                </span>
-                                <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#fafafa]">
-                                    gw-ipsec-04.corp
-                                </span>
-                            </div>
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#121215] text-[#a1a1aa]">
-                                <span className="material-symbols-outlined text-[18px]">
-                                    verified
-                                </span>
-                            </div>
-                        </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2 self-start rounded-lg bg-[#0f0f12] px-3 py-1.5 text-[12px] lg:self-center">
+                        <span className="material-symbols-outlined text-[16px] text-[#34d399]">
+                            verified
+                        </span>
+                        <span className="font-['JetBrains_Mono',monospace] text-[#fafafa]">
+                            gw-ipsec-04.corp
+                        </span>
                     </div>
                 </section>
 
-                {/* 2. 'Add Target' Card Form */}
-                <section className="flex flex-col gap-4 rounded-xl bg-[#09090b] p-4 shadow-sm lg:p-6">
-                    <div className="flex flex-col justify-between gap-2 pb-2 sm:flex-row sm:items-center">
+                {/* 2. Add Target Form */}
+                <section className="flex flex-col gap-4 rounded-xl border border-[#18181b] bg-[#09090b] p-5">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                         <div className="flex items-center gap-2">
                             <span className="material-symbols-outlined text-[20px] text-[#a78bfa]">
                                 add_moderator
                             </span>
-                            <span className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-semibold tracking-[-0.01em] text-[#fafafa]">
-                                Register New In-Scope Target
-                            </span>
+                            <h2 className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-semibold text-[#fafafa]">
+                                Add New Target
+                            </h2>
                         </div>
-                        <div className="inline-flex rounded-lg bg-[#0f0f12] p-1">
+
+                        <div className="inline-flex self-start rounded-lg bg-[#0f0f12] p-1 sm:self-auto">
                             <button
                                 type="button"
                                 onClick={() => setTargetType('web')}
-                                className={`flex cursor-pointer items-center gap-1.5 rounded px-3 py-1 font-['JetBrains_Mono',monospace] text-[12px] font-semibold transition-all ${
+                                className={`flex cursor-pointer items-center gap-1.5 rounded px-3 py-1 text-[12px] font-medium transition-colors ${
                                     targetType === 'web'
-                                        ? 'bg-[#09090b] text-[#a78bfa] shadow-sm'
+                                        ? 'bg-[#18181b] text-[#a78bfa]'
                                         : 'text-[#a1a1aa] hover:text-[#fafafa]'
                                 }`}
                             >
                                 <span className="material-symbols-outlined text-[15px]">
                                     language
                                 </span>
-                                <span>Web Application URL</span>
+                                <span>Web Application</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setTargetType('api')}
-                                className={`flex cursor-pointer items-center gap-1.5 rounded px-3 py-1 font-['JetBrains_Mono',monospace] text-[12px] font-semibold transition-all ${
+                                className={`flex cursor-pointer items-center gap-1.5 rounded px-3 py-1 text-[12px] font-medium transition-colors ${
                                     targetType === 'api'
-                                        ? 'bg-[#09090b] text-[#a78bfa] shadow-sm'
+                                        ? 'bg-[#18181b] text-[#a78bfa]'
                                         : 'text-[#a1a1aa] hover:text-[#fafafa]'
                                 }`}
                             >
                                 <span className="material-symbols-outlined text-[15px]">
                                     api
                                 </span>
-                                <span>REST / GraphQL API Endpoint</span>
+                                <span>REST / GraphQL API</span>
                             </button>
                         </div>
                     </div>
 
                     <form
-                        className="grid grid-cols-1 gap-3 md:grid-cols-12"
+                        className="grid grid-cols-1 gap-4 md:grid-cols-12"
                         onSubmit={(e) => {
                             e.preventDefault();
                             handleAddTarget();
                         }}
                     >
                         <div className="flex flex-col gap-1.5 md:col-span-4">
-                            <label className="text-[11px] leading-[14px] font-semibold tracking-wider text-[#a1a1aa] uppercase">
-                                Target Identifier / Service
+                            <label className="text-[12px] font-medium text-[#a1a1aa]">
+                                Target Name / Service
                             </label>
                             <input
                                 type="text"
                                 value={targetName}
                                 onChange={(e) => setTargetName(e.target.value)}
                                 placeholder="e.g., Core Banking RPC Node"
-                                className="h-9 w-full rounded-lg bg-[#09090b] px-3 text-[13px] leading-[18px] text-[#fafafa] transition-colors outline-none focus:bg-[#0f0f12]"
+                                className="h-9 w-full rounded-lg border border-[#18181b] bg-[#0f0f12] px-3 text-[13px] text-[#fafafa] transition-colors outline-none placeholder:text-[#52525b] focus:border-[#a78bfa]"
                             />
                         </div>
 
                         <div className="flex flex-col gap-1.5 md:col-span-5">
-                            <label className="text-[11px] leading-[14px] font-semibold tracking-wider text-[#a1a1aa] uppercase">
-                                Internal Fully Qualified Domain / Path
+                            <label className="text-[12px] font-medium text-[#a1a1aa]">
+                                Internal URL or FQDN
                             </label>
-                            <div className="flex items-stretch overflow-hidden rounded-lg bg-[#0f0f12]">
-                                <span className="inline-flex items-center bg-[#18181b] px-2.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold tracking-wide text-[#a78bfa] select-none">
-                                    HTTPS://
+                            <div className="flex items-stretch overflow-hidden rounded-lg border border-[#18181b] bg-[#0f0f12] focus-within:border-[#a78bfa]">
+                                <span className="inline-flex items-center bg-[#18181b] px-2.5 font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#a78bfa] select-none">
+                                    https://
                                 </span>
                                 <input
                                     type="text"
@@ -412,14 +366,14 @@ export default function ManagementPage() {
                                         setTargetFqdn(e.target.value)
                                     }
                                     placeholder="10.240.x.x or hostname.corp.internal"
-                                    className="h-9 w-full bg-[#09090b] px-3 font-['JetBrains_Mono',monospace] text-[13px] leading-[18px] font-medium text-[#fafafa] transition-colors outline-none focus:bg-[#0f0f12]"
+                                    className="h-9 w-full bg-transparent px-3 font-['JetBrains_Mono',monospace] text-[13px] text-[#fafafa] outline-none placeholder:text-[#52525b]"
                                 />
                             </div>
                         </div>
 
                         <div className="flex flex-col gap-1.5 md:col-span-3">
-                            <label className="text-[11px] leading-[14px] font-semibold tracking-wider text-[#a1a1aa] uppercase">
-                                Deployment Environment
+                            <label className="text-[12px] font-medium text-[#a1a1aa]">
+                                Environment
                             </label>
                             <div className="relative flex items-center">
                                 <select
@@ -430,7 +384,7 @@ export default function ManagementPage() {
                                                 .value as typeof deploymentEnv,
                                         )
                                     }
-                                    className="h-9 w-full cursor-pointer appearance-none rounded-lg bg-[#09090b] px-3 text-[13px] leading-[18px] text-[#fafafa] transition-colors outline-none focus:bg-[#0f0f12]"
+                                    className="h-9 w-full cursor-pointer appearance-none rounded-lg border border-[#18181b] bg-[#0f0f12] px-3 text-[13px] text-[#fafafa] transition-colors outline-none focus:border-[#a78bfa]"
                                 >
                                     <option value="Internal Prod">
                                         Internal Prod
@@ -448,20 +402,20 @@ export default function ManagementPage() {
                         </div>
 
                         <div className="flex flex-col gap-1.5 md:col-span-2">
-                            <label className="text-[11px] leading-[14px] font-semibold tracking-wider text-[#a1a1aa] uppercase">
-                                Target Port
+                            <label className="text-[12px] font-medium text-[#a1a1aa]">
+                                Port
                             </label>
                             <input
                                 type="text"
                                 value={targetPort}
                                 onChange={(e) => setTargetPort(e.target.value)}
-                                className="h-9 w-full rounded-lg bg-[#09090b] px-3 font-['JetBrains_Mono',monospace] text-[13px] leading-[18px] font-medium text-[#fafafa] outline-none"
+                                className="h-9 w-full rounded-lg border border-[#18181b] bg-[#0f0f12] px-3 font-['JetBrains_Mono',monospace] text-[13px] text-[#fafafa] outline-none focus:border-[#a78bfa]"
                             />
                         </div>
 
                         <div className="flex flex-col gap-1.5 md:col-span-4">
-                            <label className="text-[11px] leading-[14px] font-semibold tracking-wider text-[#a1a1aa] uppercase">
-                                Restricted Path Constraint
+                            <label className="text-[12px] font-medium text-[#a1a1aa]">
+                                Path Constraint
                             </label>
                             <input
                                 type="text"
@@ -470,64 +424,57 @@ export default function ManagementPage() {
                                     setRestrictedPath(e.target.value)
                                 }
                                 placeholder="/api/v1/*"
-                                className="h-9 w-full rounded-lg bg-[#09090b] px-3 font-['JetBrains_Mono',monospace] text-[13px] leading-[18px] font-medium text-[#fafafa] outline-none"
+                                className="h-9 w-full rounded-lg border border-[#18181b] bg-[#0f0f12] px-3 font-['JetBrains_Mono',monospace] text-[13px] text-[#fafafa] outline-none focus:border-[#a78bfa]"
                             />
                         </div>
 
                         <div className="flex items-end md:col-span-6">
-                            <div
-                                className={`flex h-9 w-full items-center justify-between rounded-lg bg-[#0f0f12] px-3 ${
-                                    allowlistValid
-                                        ? 'text-[#34d399]'
-                                        : 'text-[#ef4444]'
-                                }`}
-                            >
-                                <div className="flex items-center gap-2">
+                            <div className="flex h-9 w-full items-center justify-between rounded-lg border border-[#18181b] bg-[#0f0f12] px-3">
+                                <div className="flex items-center gap-2 text-[12px]">
                                     <span
-                                        className={`material-symbols-outlined text-[18px] ${
+                                        className={`material-symbols-outlined text-[17px] ${
                                             allowlistValid
-                                                ? 'text-[#065f46]'
+                                                ? 'text-[#34d399]'
                                                 : 'text-[#ef4444]'
                                         }`}
                                     >
                                         {allowlistValid ? 'verified' : 'block'}
                                     </span>
-                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#fafafa]">
+                                    <span className="font-medium text-[#fafafa]">
                                         {allowlistValid
-                                            ? 'Allowlist Verified:'
-                                            : 'Scope Blocked:'}
+                                            ? 'Allowlist Verified'
+                                            : 'Scope Blocked'}
                                     </span>
-                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#a1a1aa]">
+                                    <span className="hidden text-[#71717a] sm:inline">
                                         {allowlistValid
-                                            ? 'Subnet 10.240.12.0/24 Match'
-                                            : 'External FQDN Rejected'}
+                                            ? '• Subnet 10.240.12.0/24'
+                                            : '• External FQDN Rejected'}
                                     </span>
                                 </div>
                                 <span
-                                    className={`rounded px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-bold tracking-wider uppercase ${
+                                    className={`rounded px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-semibold uppercase ${
                                         allowlistValid
                                             ? 'bg-[#18181b] text-[#34d399]'
                                             : 'bg-[#3b1111] text-[#ef4444]'
                                     }`}
                                 >
                                     {allowlistValid
-                                        ? 'RFC 1918 Valid'
+                                        ? 'RFC-1918 Valid'
                                         : 'Out of Scope'}
                                 </span>
                             </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 md:col-span-12">
-                            <div className="flex items-center gap-2 text-[11px] leading-[14px] font-medium text-[#a1a1aa]">
-                                <span className="material-symbols-outlined text-[16px] text-[#52525b]">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#18181b] pt-3 md:col-span-12">
+                            <span className="flex items-center gap-1.5 text-[12px] text-[#a1a1aa]">
+                                <span className="material-symbols-outlined text-[16px] text-[#71717a]">
                                     info
                                 </span>
-                                <span>
-                                    {formMessage ??
-                                        'Target verification performs non-intrusive SYN/TLS handshakes within internal boundaries.'}
-                                </span>
-                            </div>
-                            <div className="flex items-center gap-2">
+                                {formMessage ??
+                                    'Performs non-intrusive SYN/TLS handshakes within internal boundaries.'}
+                            </span>
+
+                            <div className="flex flex-wrap items-center gap-2">
                                 <button
                                     type="button"
                                     onClick={() =>
@@ -535,243 +482,221 @@ export default function ManagementPage() {
                                             'OpenAPI v3.1 spec parser ready — 14 internal endpoints detected.',
                                         )
                                     }
-                                    className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#18181b] px-3.5 text-[13px] leading-[18px] font-semibold text-[#fafafa] transition-colors hover:bg-[#121215]"
+                                    className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#18181b] px-3.5 text-[12px] font-medium text-[#fafafa] transition-colors hover:bg-[#121215]"
                                 >
-                                    <span className="material-symbols-outlined text-[18px] text-[#34d399]">
+                                    <span className="material-symbols-outlined text-[17px] text-[#34d399]">
                                         file_upload
                                     </span>
-                                    <span>Import OpenAPI / Swagger</span>
+                                    <span>Import OpenAPI</span>
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#7c3aed] px-4 text-[13px] leading-[18px] font-semibold text-[#0a0012] shadow-sm transition-all hover:bg-[#a78bfa]"
+                                    className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#7c3aed] px-4 text-[13px] font-semibold text-[#0a0012] transition-colors hover:bg-[#a78bfa]"
                                 >
-                                    <span className="material-symbols-outlined text-[18px]">
+                                    <span className="material-symbols-outlined text-[17px]">
                                         rule
                                     </span>
-                                    <span>
-                                        Verify Connectivity &amp; Add Target
-                                    </span>
+                                    <span>Verify &amp; Add Target</span>
                                 </button>
                             </div>
                         </div>
                     </form>
                 </section>
 
-                {/* 3. Filter & Search Bar Section */}
-                <section className="flex flex-col gap-3">
-                    <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-                        <div className="relative max-w-xl flex-1">
-                            <span className="material-symbols-outlined absolute top-2 left-3 text-[18px] text-[#52525b]">
-                                search
-                            </span>
-                            <input
-                                type="text"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Search by hostname, CIDR IP, port, or environment..."
-                                className="h-9 w-full rounded-lg bg-[#09090b] pr-4 pl-9 text-[13px] leading-[18px] text-[#fafafa] shadow-sm transition-colors outline-none placeholder:text-[#52525b] focus:bg-[#0f0f12]"
-                            />
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setActiveChip('all')}
-                                className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#09090b] px-3 text-[13px] leading-[18px] font-semibold text-[#fafafa] shadow-sm transition-colors hover:bg-[#0f0f12]"
-                            >
-                                <span className="material-symbols-outlined text-[18px] text-[#52525b]">
-                                    tune
+                {/* 3. Filter & Targets Table */}
+                <section className="flex flex-col overflow-hidden rounded-xl border border-[#18181b] bg-[#09090b]">
+                    {/* Table Toolbar */}
+                    <div className="flex flex-col gap-3 border-b border-[#18181b] p-5">
+                        <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+                            <div className="flex items-center gap-2.5">
+                                <h3 className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-bold text-[#fafafa]">
+                                    Targets List
+                                </h3>
+                                <span className="rounded bg-[#18181b] px-2.5 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#a78bfa]">
+                                    {filteredTargets.length} /{' '}
+                                    {23 + targets.length} Scopes
                                 </span>
-                                <span>Filters</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleBatchRun}
-                                className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#34d399] px-3.5 text-[13px] leading-[18px] font-semibold text-[#001a12] shadow-sm transition-colors hover:bg-[#065f46] hover:text-[#fafafa]"
-                            >
-                                <span
-                                    className={`material-symbols-outlined text-[18px] ${
-                                        batchRunning ? 'animate-spin' : ''
-                                    }`}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <div className="relative flex items-center">
+                                    <span className="material-symbols-outlined absolute left-3 text-[18px] text-[#52525b]">
+                                        search
+                                    </span>
+                                    <input
+                                        type="text"
+                                        value={searchQuery}
+                                        onChange={(e) =>
+                                            setSearchQuery(e.target.value)
+                                        }
+                                        placeholder="Search hostname, CIDR, env..."
+                                        className="h-9 w-56 rounded-lg border border-[#18181b] bg-[#0f0f12] pr-3 pl-9 text-[12px] text-[#fafafa] outline-none placeholder:text-[#71717a] focus:border-[#a78bfa] sm:w-64"
+                                    />
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveChip('all')}
+                                    className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#18181b] px-3 text-[12px] font-medium text-[#fafafa] transition-colors hover:bg-[#121215]"
                                 >
-                                    {batchRunning ? 'refresh' : 'bolt'}
-                                </span>
-                                <span>
-                                    {batchRunning
-                                        ? 'Dispatching Batch...'
-                                        : 'Batch Run Pentest'}
-                                </span>
-                            </button>
-                        </div>
-                    </div>
+                                    <span className="material-symbols-outlined text-[16px] text-[#a1a1aa]">
+                                        tune
+                                    </span>
+                                    <span>Reset</span>
+                                </button>
 
-                    {/* Filter Chips */}
-                    <div className="flex flex-wrap items-center gap-2">
-                        {(
-                            [
-                                {
-                                    key: 'all',
-                                    label: 'All Targets',
-                                    count: 23 + targets.length,
-                                },
-                                {
-                                    key: 'prod',
-                                    label: 'Production',
-                                    count: targets.filter(
-                                        (t) => t.env === 'Prod',
-                                    ).length,
-                                },
-                                {
-                                    key: 'staging',
-                                    label: 'Staging',
-                                    count: targets.filter(
-                                        (t) => t.env === 'Staging',
-                                    ).length,
-                                },
-                                {
-                                    key: 'qa',
-                                    label: 'QA',
-                                    count: targets.filter((t) => t.env === 'QA')
-                                        .length,
-                                },
-                            ] as const
-                        ).map((chip) => (
-                            <button
-                                key={chip.key}
-                                type="button"
-                                onClick={() => setActiveChip(chip.key)}
-                                className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold shadow-sm transition-colors ${
-                                    activeChip === chip.key
-                                        ? 'bg-[#a78bfa] text-[#0a0012]'
-                                        : 'bg-[#09090b] text-[#a1a1aa] hover:bg-[#0f0f12] hover:text-[#fafafa]'
-                                }`}
-                            >
-                                <span>{chip.label}</span>
-                                <span
-                                    className={`rounded-full px-1.5 py-0.5 ${
+                                <button
+                                    type="button"
+                                    onClick={handleBatchRun}
+                                    className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#34d399] px-3.5 text-[12px] font-semibold text-[#001a12] transition-colors hover:bg-[#065f46] hover:text-[#fafafa]"
+                                >
+                                    <span
+                                        className={`material-symbols-outlined text-[16px] ${
+                                            batchRunning ? 'animate-spin' : ''
+                                        }`}
+                                    >
+                                        {batchRunning ? 'refresh' : 'bolt'}
+                                    </span>
+                                    <span>
+                                        {batchRunning
+                                            ? 'Dispatching...'
+                                            : 'Batch Run Pentest'}
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Filter Chips */}
+                        <div className="flex flex-wrap items-center gap-2">
+                            {(
+                                [
+                                    {
+                                        key: 'all',
+                                        label: 'All Targets',
+                                        count: 23 + targets.length,
+                                    },
+                                    {
+                                        key: 'prod',
+                                        label: 'Production',
+                                        count: targets.filter(
+                                            (t) => t.env === 'Prod',
+                                        ).length,
+                                    },
+                                    {
+                                        key: 'staging',
+                                        label: 'Staging',
+                                        count: targets.filter(
+                                            (t) => t.env === 'Staging',
+                                        ).length,
+                                    },
+                                    {
+                                        key: 'qa',
+                                        label: 'QA',
+                                        count: targets.filter(
+                                            (t) => t.env === 'QA',
+                                        ).length,
+                                    },
+                                ] as const
+                            ).map((chip) => (
+                                <button
+                                    key={chip.key}
+                                    type="button"
+                                    onClick={() => setActiveChip(chip.key)}
+                                    className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
                                         activeChip === chip.key
-                                            ? 'bg-[#09090b]/20 text-[#0a0012]'
-                                            : 'bg-[#121215] text-[#a1a1aa]'
+                                            ? 'bg-[#a78bfa] text-[#0a0012]'
+                                            : 'bg-[#0f0f12] text-[#a1a1aa] hover:bg-[#18181b] hover:text-[#fafafa]'
                                     }`}
                                 >
-                                    {chip.count}
+                                    <span>{chip.label}</span>
+                                    <span
+                                        className={`rounded-full px-1.5 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] ${
+                                            activeChip === chip.key
+                                                ? 'bg-[#09090b]/20 text-[#0a0012]'
+                                                : 'bg-[#18181b] text-[#a1a1aa]'
+                                        }`}
+                                    >
+                                        {chip.count}
+                                    </span>
+                                </button>
+                            ))}
+
+                            <button
+                                type="button"
+                                onClick={() => setActiveChip('high')}
+                                className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium transition-colors ${
+                                    activeChip === 'high'
+                                        ? 'bg-[#ef4444] text-[#1a0000]'
+                                        : 'bg-[#3b1111] text-[#ef4444] hover:bg-[#3b1111]/80'
+                                }`}
+                            >
+                                <span
+                                    className={`h-1.5 w-1.5 rounded-full ${
+                                        activeChip === 'high'
+                                            ? 'bg-[#1a0000]'
+                                            : 'bg-[#ef4444]'
+                                    }`}
+                                />
+                                <span>Has High Findings</span>
+                                <span className="rounded-full bg-[#09090b] px-1.5 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-bold text-[#ef4444]">
+                                    {targets.filter((t) => t.high > 0).length}
                                 </span>
                             </button>
-                        ))}
-                        <button
-                            type="button"
-                            onClick={() => setActiveChip('high')}
-                            className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold shadow-sm transition-colors ${
-                                activeChip === 'high'
-                                    ? 'bg-[#ef4444] text-[#1a0000]'
-                                    : 'bg-[#3b1111] text-[#ef4444] hover:bg-[#3b1111]/80'
-                            }`}
-                        >
-                            <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                    activeChip === 'high'
-                                        ? 'bg-[#1a0000]'
-                                        : 'bg-[#ef4444]'
-                                }`}
-                            />
-                            <span>Has High Vulnerabilities</span>
-                            <span className="rounded-full bg-[#09090b] px-1.5 py-0.5 font-bold text-[#ef4444]">
-                                {targets.filter((t) => t.high > 0).length}
-                            </span>
-                        </button>
-                    </div>
-                </section>
-
-                {/* 4. Registered Internal Targets Table */}
-                <section className="flex flex-col overflow-hidden rounded-xl bg-[#09090b] shadow-sm">
-                    <div className="flex items-center justify-between bg-[#0f0f12] px-4 py-3">
-                        <div className="flex items-center gap-2">
-                            <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold tracking-wider text-[#fafafa] uppercase">
-                                Target Perimeter Inventory
-                            </span>
-                            <span className="text-[11px] leading-[14px] font-medium text-[#a1a1aa]">
-                                (Showing {filteredTargets.length} of{' '}
-                                {23 + targets.length} Active Scopes)
-                            </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
-                                Synced with Core Gateway DNS
-                            </span>
-                            <span className="material-symbols-outlined text-[16px] text-[#34d399]">
-                                dns
-                            </span>
                         </div>
                     </div>
 
+                    {/* Table */}
                     <div className="overflow-x-auto">
                         <table className="w-full border-collapse text-left">
                             <thead>
-                                <tr className="bg-[#0f0f12] font-['JetBrains_Mono',monospace] text-[11px] tracking-wider text-[#a1a1aa] uppercase select-none">
-                                    <th className="px-4 py-2.5 font-semibold">
-                                        Target Identifier &amp; Host
-                                    </th>
-                                    <th className="px-4 py-2.5 font-semibold">
-                                        Scope Type
-                                    </th>
-                                    <th className="px-4 py-2.5 font-semibold">
-                                        Env
-                                    </th>
-                                    <th className="px-4 py-2.5 font-semibold">
-                                        Allowlist CIDR
-                                    </th>
-                                    <th className="px-4 py-2.5 font-semibold">
-                                        Vulnerability Posture
-                                    </th>
-                                    <th className="px-4 py-2.5 font-semibold">
-                                        Last Audited
-                                    </th>
-                                    <th className="px-4 py-2.5 font-semibold">
-                                        Engine State
-                                    </th>
-                                    <th className="px-4 py-2.5 text-right font-semibold">
+                                <tr className="bg-[#0f0f12] text-[12px] font-medium text-[#a1a1aa] select-none">
+                                    <th className="px-5 py-3">Target</th>
+                                    <th className="px-4 py-3">Scope Type</th>
+                                    <th className="px-4 py-3">Env</th>
+                                    <th className="px-4 py-3">CIDR</th>
+                                    <th className="px-4 py-3">Findings</th>
+                                    <th className="px-4 py-3">Last Audited</th>
+                                    <th className="px-4 py-3">State</th>
+                                    <th className="px-5 py-3 text-right">
                                         Actions
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y-0 text-[13px] leading-[18px] text-[#fafafa]">
+                            <tbody className="divide-y divide-[#121215] text-[13px] text-[#fafafa]">
                                 {filteredTargets.map((item) => (
                                     <tr
                                         key={item.id}
-                                        className={`group transition-colors hover:bg-[#0f0f12] ${
+                                        className={`group transition-colors hover:bg-[#0f0f12]/60 ${
                                             item.state === 'scanning'
-                                                ? 'bg-[#0f0f12]/40'
-                                                : 'bg-[#09090b]'
+                                                ? 'bg-[#0f0f12]/30'
+                                                : ''
                                         }`}
                                     >
-                                        <td className="px-4 py-3">
+                                        <td className="px-5 py-3.5">
                                             <div className="flex items-center gap-3">
                                                 <div
-                                                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${item.iconBgClass}`}
+                                                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${item.iconBgClass}`}
                                                 >
-                                                    <span className="material-symbols-outlined text-[16px]">
+                                                    <span className="material-symbols-outlined text-[17px]">
                                                         {item.icon}
                                                     </span>
                                                 </div>
                                                 <div className="flex min-w-0 flex-col">
-                                                    <span className="truncate text-[13px] font-semibold text-[#fafafa]">
+                                                    <span className="truncate font-['Hanken_Grotesk',sans-serif] text-[14px] font-semibold text-[#fafafa]">
                                                         {item.name}
                                                     </span>
-                                                    <span className="truncate font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
+                                                    <span className="truncate font-['JetBrains_Mono',monospace] text-[11px] text-[#71717a]">
                                                         {item.url}
                                                     </span>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-4 py-3">
-                                            <span className="rounded bg-[#121215] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] text-[#fafafa]">
-                                                {item.scopeType}
-                                            </span>
+                                        <td className="px-4 py-3.5 whitespace-nowrap text-[#a1a1aa]">
+                                            {item.scopeType}
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td className="px-4 py-3.5 whitespace-nowrap">
                                             <span
-                                                className={`rounded px-2 py-0.5 text-[11px] font-semibold uppercase ${
+                                                className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
                                                     item.env === 'Prod'
                                                         ? 'bg-[#18181b] text-[#a78bfa]'
                                                         : 'bg-[#121215] text-[#a1a1aa]'
@@ -780,60 +705,54 @@ export default function ManagementPage() {
                                                 {item.env}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3">
-                                            <div className="flex items-center gap-1.5 text-[#fafafa]">
-                                                <span className="material-symbols-outlined text-[15px] text-[#34d399]">
+                                        <td className="px-4 py-3.5 whitespace-nowrap">
+                                            <span className="inline-flex items-center gap-1.5 font-['JetBrains_Mono',monospace] text-[12px] text-[#fafafa]">
+                                                <span className="material-symbols-outlined text-[14px] text-[#34d399]">
                                                     lock
                                                 </span>
-                                                <span className="font-['JetBrains_Mono',monospace] text-[11px] font-semibold">
-                                                    {item.cidr}
+                                                {item.cidr}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-3.5 whitespace-nowrap">
+                                            <div className="flex items-center gap-2 font-['JetBrains_Mono',monospace] text-[12px] tabular-nums">
+                                                <span
+                                                    className={
+                                                        item.high > 0
+                                                            ? 'font-semibold text-[#ef4444]'
+                                                            : 'text-[#52525b]'
+                                                    }
+                                                >
+                                                    {item.high}H
+                                                </span>
+                                                <span className="text-[#a1a1aa]">
+                                                    {item.med}M
+                                                </span>
+                                                <span className="text-[#71717a]">
+                                                    {item.low}L
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="px-4 py-3">
-                                            <div className="flex items-center gap-1.5 font-['JetBrains_Mono',monospace] text-[11px] font-bold">
-                                                {item.high > 0 ? (
-                                                    <span className="flex items-center gap-1 rounded bg-[#3b1111] px-2 py-0.5 text-[#ef4444]">
-                                                        <span className="h-1.5 w-1.5 rounded-full bg-[#ef4444]" />
-                                                        {item.high} H
-                                                    </span>
-                                                ) : (
-                                                    <span className="rounded bg-[#0f0f12] px-2 py-0.5 text-[#52525b]">
-                                                        0 H
-                                                    </span>
-                                                )}
-                                                <span className="rounded bg-[#121215] px-2 py-0.5 text-[#a1a1aa]">
-                                                    {item.med} M
-                                                </span>
-                                                <span className="rounded bg-[#0f0f12] px-2 py-0.5 text-[#52525b]">
-                                                    {item.low} L
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-3 font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
+                                        <td className="px-4 py-3.5 text-[12px] whitespace-nowrap text-[#a1a1aa]">
                                             {item.lastAudited}
                                         </td>
-                                        <td className="px-4 py-3">
+                                        <td className="px-4 py-3.5 whitespace-nowrap">
                                             {item.state === 'ready' && (
-                                                <span className="flex w-max items-center gap-1 rounded bg-[#121215] px-2 py-0.5 text-[11px] font-semibold text-[#fafafa]">
-                                                    <span className="h-1.5 w-1.5 rounded-full bg-[#52525b]" />
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#121215] px-2.5 py-0.5 text-[11px] font-medium text-[#fafafa]">
+                                                    <span className="h-1.5 w-1.5 rounded-full bg-[#71717a]" />
                                                     Ready
                                                 </span>
                                             )}
                                             {item.state === 'scanning' && (
                                                 <div className="flex items-center gap-2">
-                                                    <span className="relative flex h-2 w-2">
-                                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#a78bfa] opacity-75" />
-                                                        <span className="relative inline-flex h-2 w-2 rounded-full bg-[#a78bfa]" />
-                                                    </span>
-                                                    <div className="flex flex-col">
-                                                        <span className="font-['JetBrains_Mono',monospace] text-[11px] font-bold text-[#a78bfa]">
+                                                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#a78bfa]" />
+                                                    <div className="flex flex-col gap-1">
+                                                        <span className="font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#a78bfa]">
                                                             Scanning{' '}
                                                             {item.scanProgress ??
                                                                 64}
                                                             %
                                                         </span>
-                                                        <div className="h-1 w-16 overflow-hidden rounded-full bg-[#121215]">
+                                                        <div className="h-1 w-16 overflow-hidden rounded-full bg-[#18181b]">
                                                             <div
                                                                 className="h-full rounded-full bg-[#a78bfa]"
                                                                 style={{
@@ -845,7 +764,7 @@ export default function ManagementPage() {
                                                 </div>
                                             )}
                                             {item.state === 'clean' && (
-                                                <span className="flex w-max items-center gap-1 rounded bg-[#18181b] px-2 py-0.5 text-[11px] font-semibold text-[#34d399]">
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-[#18181b] px-2.5 py-0.5 text-[11px] font-medium text-[#34d399]">
                                                     <span className="material-symbols-outlined text-[13px]">
                                                         check_circle
                                                     </span>
@@ -853,7 +772,7 @@ export default function ManagementPage() {
                                                 </span>
                                             )}
                                             {item.state === 'rescan' && (
-                                                <span className="flex w-max items-center gap-1 rounded bg-[#3b1111] px-2 py-0.5 text-[11px] font-semibold text-[#ef4444]">
+                                                <span className="inline-flex items-center gap-1 rounded-full bg-[#3b1111] px-2.5 py-0.5 text-[11px] font-medium text-[#ef4444]">
                                                     <span className="material-symbols-outlined text-[13px]">
                                                         replay
                                                     </span>
@@ -861,20 +780,18 @@ export default function ManagementPage() {
                                                 </span>
                                             )}
                                         </td>
-                                        <td className="px-4 py-3 text-right">
-                                            <div className="flex items-center justify-end gap-1">
+                                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                                            <div className="inline-flex items-center gap-1.5">
                                                 {item.state === 'scanning' ? (
                                                     <Link
                                                         href="/scan"
                                                         prefetch
-                                                        className="flex h-7 items-center gap-1 rounded bg-[#18181b] px-2.5 font-['JetBrains_Mono',monospace] text-[12px] font-semibold text-[#a78bfa] transition-colors hover:bg-[#121215]"
+                                                        className="inline-flex h-7 items-center gap-1 rounded-md bg-[#18181b] px-2.5 text-[12px] font-medium text-[#a78bfa] transition-colors hover:bg-[#121215]"
                                                     >
                                                         <span className="material-symbols-outlined text-[14px]">
                                                             radar
                                                         </span>
-                                                        <span>
-                                                            View Progress
-                                                        </span>
+                                                        <span>Progress</span>
                                                     </Link>
                                                 ) : (
                                                     <button
@@ -884,7 +801,7 @@ export default function ManagementPage() {
                                                                 item.id,
                                                             )
                                                         }
-                                                        className="flex h-7 cursor-pointer items-center gap-1 rounded bg-[#7c3aed] px-2.5 font-['JetBrains_Mono',monospace] text-[12px] font-semibold text-[#0a0012] transition-colors hover:bg-[#a78bfa]"
+                                                        className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md bg-[#7c3aed] px-2.5 text-[12px] font-semibold text-[#0a0012] transition-colors hover:bg-[#a78bfa]"
                                                     >
                                                         <span className="material-symbols-outlined text-[14px]">
                                                             bolt
@@ -895,7 +812,7 @@ export default function ManagementPage() {
                                                 <Link
                                                     href="/scan"
                                                     prefetch
-                                                    className="rounded p-1 text-[#a1a1aa] transition-colors hover:bg-[#121215]"
+                                                    className="rounded-md p-1 text-[#a1a1aa] transition-colors hover:bg-[#121215] hover:text-[#fafafa]"
                                                     title="Target Configuration"
                                                 >
                                                     <span className="material-symbols-outlined text-[18px]">
@@ -906,24 +823,39 @@ export default function ManagementPage() {
                                         </td>
                                     </tr>
                                 ))}
+
+                                {filteredTargets.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={8}
+                                            className="px-5 py-8 text-center text-[#a1a1aa]"
+                                        >
+                                            No targets match your filter.
+                                        </td>
+                                    </tr>
+                                )}
                             </tbody>
                         </table>
                     </div>
 
-                    <div className="flex items-center justify-between bg-[#0f0f12] px-4 py-2.5">
-                        <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
+                    {/* Footer / Pagination */}
+                    <div className="flex flex-col items-center justify-between gap-3 border-t border-[#18181b] bg-[#0f0f12]/40 px-5 py-3 text-[12px] text-[#a1a1aa] sm:flex-row">
+                        <span>
                             Showing {filteredTargets.length} of{' '}
-                            {23 + targets.length} targets • Scoped strictly to
-                            VPC Gateway ID: vpc-08a9f24c
+                            {23 + targets.length} targets • VPC: vpc-08a9f24c
                         </span>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1.5">
                             <button
                                 type="button"
                                 disabled={currentPage === 1}
                                 onClick={() =>
                                     setCurrentPage((p) => Math.max(1, p - 1))
                                 }
-                                className="cursor-pointer rounded bg-[#121215] px-2 py-1 font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa] transition-colors hover:text-[#fafafa]"
+                                className={`rounded bg-[#121215] px-2.5 py-1 text-[#fafafa] transition-colors ${
+                                    currentPage === 1
+                                        ? 'cursor-not-allowed opacity-50'
+                                        : 'cursor-pointer hover:bg-[#18181b]'
+                                }`}
                             >
                                 Prev
                             </button>
@@ -932,10 +864,10 @@ export default function ManagementPage() {
                                     key={p}
                                     type="button"
                                     onClick={() => setCurrentPage(p)}
-                                    className={`cursor-pointer rounded px-2 py-1 font-['JetBrains_Mono',monospace] text-[11px] transition-colors ${
+                                    className={`cursor-pointer rounded px-2.5 py-1 transition-colors ${
                                         currentPage === p
-                                            ? 'bg-[#18181b] font-bold text-[#a78bfa]'
-                                            : 'bg-[#09090b] text-[#fafafa] hover:bg-[#121215]'
+                                            ? 'bg-[#18181b] font-semibold text-[#a78bfa]'
+                                            : 'text-[#fafafa] hover:bg-[#121215]'
                                     }`}
                                 >
                                     {p}
@@ -947,7 +879,11 @@ export default function ManagementPage() {
                                 onClick={() =>
                                     setCurrentPage((p) => Math.min(3, p + 1))
                                 }
-                                className="cursor-pointer rounded bg-[#121215] px-2 py-1 font-['JetBrains_Mono',monospace] text-[11px] text-[#fafafa] transition-colors hover:bg-[#18181b]"
+                                className={`rounded bg-[#121215] px-2.5 py-1 text-[#fafafa] transition-colors ${
+                                    currentPage === 3
+                                        ? 'cursor-not-allowed opacity-50'
+                                        : 'cursor-pointer hover:bg-[#18181b]'
+                                }`}
                             >
                                 Next
                             </button>

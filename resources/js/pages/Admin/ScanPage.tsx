@@ -112,7 +112,7 @@ const INITIAL_MODULES: OwaspModule[] = [
         title: 'Server-Side Request Forgery (SSRF)',
         desc: 'Intrusive internal metadata probe (AWS/GCP/Azure link-local)',
         code: 'A10:2021 (OFF)',
-        badgeClass: 'bg-[#18181b] text-[#52525b]',
+        badgeClass: 'bg-[#18181b] text-[#71717a]',
         checked: false,
     },
 ];
@@ -127,24 +127,24 @@ const INITIAL_SCANS: ScanTask[] = [
         elapsed: '22m 14s',
         remaining: '~08m 10s',
         progress: 68,
-        stage: 'Stage: Parameter Injection & BOLA Checks',
+        stage: 'Parameter Injection & BOLA Checks',
         requests: '8,412 / 12,300 requests',
         high: 2,
         med: 5,
         low: 9,
-        activeThread: 'Active thread: BOLA test on /v2/transfers',
+        activeThread: 'BOLA test on /v2/transfers',
     },
     {
         id: 'SC-9041',
         status: 'completed',
         title: 'Quick OWASP Top 10 on SSO Auth Cluster',
         target: 'Target: https://sso.corp.local/oauth/v2 (10.240.2.14)',
-        duration: 'Duration: 14m 32s',
+        duration: '14m 32s',
         findingsTotal: 20,
         high: 1,
         med: 5,
         low: 14,
-        note: '100% heuristics verified • 0 false positives reported',
+        note: '100% heuristics verified • 0 false positives',
     },
     {
         id: 'SC-9040',
@@ -164,8 +164,8 @@ const INITIAL_SCANS: ScanTask[] = [
         status: 'queued',
         title: 'Scheduled Nightly Regression Scan on KYC Vault',
         target: 'Target: KYC Documents Vault Staging • Profile: Quick OWASP',
-        scheduledAt: 'Scheduled: 02:00 AM UTC',
-        note: 'Awaiting nightly quiet maintenance window (02:00 - 05:00 UTC)',
+        scheduledAt: '02:00 AM UTC',
+        note: 'Awaiting nightly maintenance window (02:00 - 05:00 UTC)',
     },
 ];
 
@@ -230,12 +230,12 @@ export default function ScanPage() {
                           ? '~45m 00s'
                           : '~3h 30m',
                 progress: 6,
-                stage: 'Stage: Perimeter SYN/TLS Handshake & Discovery',
+                stage: 'Perimeter SYN/TLS Handshake & Discovery',
                 requests: '412 / 8,500 requests',
                 high: 0,
                 med: 0,
                 low: 1,
-                activeThread: `Active thread: Probing ${activeAsset.url}`,
+                activeThread: `Probing ${activeAsset.url}`,
             };
 
             setScans((prev) => [newScan, ...prev]);
@@ -282,571 +282,422 @@ export default function ScanPage() {
         <div className="flex w-full flex-col">
             <Head title="Scan Center" />
 
-            {/* Top Command Banner */}
-            <div className="w-full bg-[#0f0f12] px-4 py-3 lg:px-8">
-                <div className="flex flex-col justify-between gap-2 lg:flex-row lg:items-center">
-                    <div className="flex flex-col">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded bg-[#ede9fe] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold tracking-wider text-[#2e1065] uppercase">
-                                Module 03
-                            </span>
-                            <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#52525b]">
-                                • Execution Engine active
-                            </span>
-                            <span className="ml-2 flex items-center gap-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#34d399]">
+            <div className="flex flex-col gap-6 px-4 py-6 lg:px-8">
+                {/* Page Header */}
+                <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                    <div>
+                        <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                            <span className="inline-flex items-center gap-1.5 font-['JetBrains_Mono',monospace] font-medium text-[#34d399]">
                                 <span className="h-2 w-2 animate-pulse rounded-full bg-[#34d399]" />
-                                Node pool: 12 instances standby
+                                12 Worker Nodes Standby
+                            </span>
+                            <span className="text-[#52525b]">•</span>
+                            <span className="font-['JetBrains_Mono',monospace] text-[#a1a1aa]">
+                                Egress: 10.240.8.102
                             </span>
                         </div>
-                        <h1 className="mt-1 font-['Hanken_Grotesk',sans-serif] text-[22px] leading-[28px] font-semibold tracking-[-0.015em] text-[#fafafa]">
-                            Scan Center &amp; Attack Execution Profiles
+                        <h1 className="mt-1 font-['Hanken_Grotesk',sans-serif] text-[26px] leading-[32px] font-bold tracking-[-0.02em] text-[#fafafa]">
+                            Scan Center &amp; Execution Profiles
                         </h1>
-                        <p className="text-[12px] leading-[16px] text-[#a1a1aa]">
-                            Configure payload depths, rate limits, and OWASP
-                            checklist rules against target assets
+                        <p className="mt-1 font-['Inter',sans-serif] text-[14px] text-[#a1a1aa]">
+                            Configure attack depth, rate limits, and OWASP
+                            modules for internal assets.
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                        <div className="flex items-center gap-2 rounded-lg bg-[#09090b] px-3 py-1.5 shadow-sm">
-                            <span className="material-symbols-outlined text-[18px] text-[#065f46]">
-                                verified_user
-                            </span>
-                            <div className="flex flex-col">
-                                <span className="text-[11px] leading-[14px] font-medium text-[#a1a1aa] uppercase">
-                                    Egress IP Anchor
-                                </span>
-                                <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#fafafa]">
-                                    10.240.8.102 (NAT-SEC-01)
-                                </span>
-                            </div>
-                        </div>
-                        <Link
-                            href="/vulnerability"
-                            prefetch
-                            className="flex items-center gap-1.5 rounded bg-[#121215] px-3 py-2 text-[12px] leading-[16px] font-medium text-[#fafafa] transition-colors hover:bg-[#18181b]"
-                        >
-                            <span className="material-symbols-outlined text-[18px]">
-                                history
-                            </span>
-                            <span>Execution Ledger</span>
-                        </Link>
-                    </div>
+                    <Link
+                        href="/vulnerability"
+                        prefetch
+                        className="inline-flex items-center gap-1.5 self-start rounded-lg bg-[#18181b] px-3.5 py-2 text-[13px] font-medium text-[#fafafa] transition-colors hover:bg-[#121215] md:self-auto"
+                    >
+                        <span className="material-symbols-outlined text-[18px] text-[#a1a1aa]">
+                            history
+                        </span>
+                        <span>Execution Ledger</span>
+                    </Link>
                 </div>
-            </div>
 
-            {/* Workspace Two-Column Engine Layout */}
-            <div className="w-full px-4 py-4 lg:px-8">
-                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[48fr_52fr]">
-                    {/* LEFT COLUMN: Attack Configuration (48%) */}
-                    <div className="flex flex-col gap-4">
-                        <div className="overflow-hidden rounded-xl bg-[#09090b] shadow-sm">
-                            <div className="flex items-center justify-between bg-[#0f0f12] px-6 py-3">
-                                <div className="flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-[20px] text-[#a78bfa]">
-                                        tune
-                                    </span>
-                                    <span className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-semibold text-[#fafafa]">
-                                        Configure New Internal Pentest
-                                    </span>
-                                </div>
-                                <span className="rounded bg-[#18181b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-medium text-[#a1a1aa]">
-                                    Session ID #CFG-8819
+                {/* Two-Column Engine Layout */}
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[46fr_54fr]">
+                    {/* LEFT COLUMN: Configuration */}
+                    <div className="flex flex-col gap-5 rounded-xl border border-[#18181b] bg-[#09090b] p-5">
+                        <div className="flex items-center justify-between border-b border-[#18181b] pb-3.5">
+                            <div className="flex items-center gap-2">
+                                <span className="material-symbols-outlined text-[20px] text-[#a78bfa]">
+                                    tune
+                                </span>
+                                <h2 className="font-['Hanken_Grotesk',sans-serif] text-[18px] font-semibold text-[#fafafa]">
+                                    Configure New Scan
+                                </h2>
+                            </div>
+                            <Link
+                                href="/management"
+                                prefetch
+                                className="text-[12px] font-medium text-[#a78bfa] hover:underline"
+                            >
+                                Import Spec
+                            </Link>
+                        </div>
+
+                        {/* Target Selection */}
+                        <div className="relative flex flex-col gap-1.5">
+                            <div className="flex items-center justify-between text-[12px]">
+                                <label className="font-medium text-[#a1a1aa]">
+                                    Target Internal Asset
+                                </label>
+                                <span className="flex items-center gap-1 text-[#34d399]">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
+                                    Reachable
                                 </span>
                             </div>
-
-                            <div className="flex flex-col gap-4 p-6">
-                                {/* Target Selection */}
-                                <div className="relative flex flex-col gap-1.5">
-                                    <label className="flex items-center justify-between font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold tracking-wider text-[#52525b] uppercase">
-                                        <span>Target Internal Asset</span>
-                                        <span className="flex items-center gap-1 text-[#34d399] lowercase">
-                                            <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
-                                            network reachable
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setAssetDropdownOpen((v) => !v)
+                                }
+                                className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-[#18181b] bg-[#0f0f12] p-2.5 text-left transition-colors hover:border-[#27272a]"
+                            >
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#ede9fe] text-[#2e1065]">
+                                        <span className="material-symbols-outlined text-[18px]">
+                                            lan
                                         </span>
-                                    </label>
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setAssetDropdownOpen((v) => !v)
-                                        }
-                                        className="flex w-full cursor-pointer items-center justify-between rounded-lg bg-[#0f0f12] p-2 text-left transition-colors hover:bg-[#121215]"
-                                    >
-                                        <div className="flex min-w-0 items-center gap-2">
-                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-[#ede9fe] text-[#2e1065]">
-                                                <span className="material-symbols-outlined text-[20px]">
-                                                    lan
-                                                </span>
-                                            </div>
-                                            <div className="flex min-w-0 flex-col">
-                                                <span className="truncate text-[13px] leading-[18px] font-semibold text-[#fafafa]">
-                                                    {activeAsset.url}
-                                                </span>
-                                                <span className="truncate font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#a1a1aa]">
-                                                    {activeAsset.meta}
-                                                </span>
-                                            </div>
+                                    </div>
+                                    <div className="min-w-0">
+                                        <div className="truncate text-[13px] font-semibold text-[#fafafa]">
+                                            {activeAsset.url}
                                         </div>
-                                        <div className="flex shrink-0 items-center gap-1.5 pl-2">
-                                            <span className="rounded bg-[#18181b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-semibold text-[#fafafa]">
-                                                VPC-LOCKED
-                                            </span>
-                                            <span className="material-symbols-outlined text-[20px] text-[#52525b]">
-                                                unfold_more
-                                            </span>
+                                        <div className="truncate font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
+                                            {activeAsset.meta}
                                         </div>
-                                    </button>
-
-                                    {assetDropdownOpen && (
-                                        <div className="absolute top-full right-0 left-0 z-20 mt-1 rounded-xl border border-[#27272a] bg-[#0f0f12] p-1.5 shadow-xl">
-                                            {TARGET_ASSETS.map((asset) => (
-                                                <button
-                                                    key={asset.id}
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setSelectedAssetId(
-                                                            asset.id,
-                                                        );
-                                                        setAssetDropdownOpen(
-                                                            false,
-                                                        );
-                                                    }}
-                                                    className={`flex w-full cursor-pointer flex-col rounded-lg px-3 py-2 text-left transition-colors ${
-                                                        asset.id ===
-                                                        selectedAssetId
-                                                            ? 'bg-[#7c3aed]/20 text-[#a78bfa]'
-                                                            : 'text-[#fafafa] hover:bg-[#18181b]'
-                                                    }`}
-                                                >
-                                                    <span className="text-[13px] font-semibold">
-                                                        {asset.url}
-                                                    </span>
-                                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
-                                                        {asset.meta}
-                                                    </span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
+                                    </div>
                                 </div>
+                                <span className="material-symbols-outlined ml-2 shrink-0 text-[20px] text-[#71717a]">
+                                    unfold_more
+                                </span>
+                            </button>
 
-                                {/* Scan Profile Selection Cards */}
-                                <div className="flex flex-col gap-2">
-                                    <div className="flex items-center justify-between">
-                                        <label className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold tracking-wider text-[#52525b] uppercase">
-                                            Execution Attack Profile
-                                        </label>
-                                        <Link
-                                            href="/management"
-                                            prefetch
-                                            className="text-[11px] leading-[14px] font-medium text-[#a78bfa] hover:underline"
+                            {assetDropdownOpen && (
+                                <div className="absolute top-full right-0 left-0 z-20 mt-1 rounded-xl border border-[#27272a] bg-[#0f0f12] p-1.5 shadow-xl">
+                                    {TARGET_ASSETS.map((asset) => (
+                                        <button
+                                            key={asset.id}
+                                            type="button"
+                                            onClick={() => {
+                                                setSelectedAssetId(asset.id);
+                                                setAssetDropdownOpen(false);
+                                            }}
+                                            className={`flex w-full cursor-pointer flex-col rounded-lg px-3 py-2 text-left transition-colors ${
+                                                asset.id === selectedAssetId
+                                                    ? 'bg-[#7c3aed]/20 text-[#a78bfa]'
+                                                    : 'text-[#fafafa] hover:bg-[#18181b]'
+                                            }`}
                                         >
-                                            Import Spec
-                                        </Link>
-                                    </div>
-
-                                    <div className="flex flex-col gap-2">
-                                        {(
-                                            [
-                                                {
-                                                    id: 'quick',
-                                                    title: 'Quick OWASP Top 10',
-                                                    badge: 'RECOMMENDED',
-                                                    badgeClass:
-                                                        'bg-[#a78bfa] text-[#0a0012]',
-                                                    icon: 'bolt',
-                                                    iconBoxClass:
-                                                        'bg-[#7c3aed] text-[#0a0012]',
-                                                    desc: 'Non-intrusive surface check with light heuristic payload injections across headers & endpoints.',
-                                                    est: 'Est. 15 mins',
-                                                    rate: 'Low Payload Mutation Rate',
-                                                },
-                                                {
-                                                    id: 'api',
-                                                    title: 'API Security Audit',
-                                                    icon: 'api',
-                                                    iconBoxClass:
-                                                        'bg-[#121215] text-[#34d399]',
-                                                    desc: 'JWT key-confusion, BOLA/BFLA authorization probes, rate-limit testing, parameter pollution.',
-                                                    est: 'Est. 45 mins',
-                                                    rate: 'Stateful Auth Fuzzing',
-                                                },
-                                                {
-                                                    id: 'deep',
-                                                    title: 'Full Deep Attack Simulation',
-                                                    badge: 'AGGRESSIVE',
-                                                    badgeClass:
-                                                        'bg-[#3b1111] text-[#ef4444]',
-                                                    icon: 'crisis_alert',
-                                                    iconBoxClass:
-                                                        'bg-[#3b1111] text-[#ef4444]',
-                                                    desc: 'Full blind SQLi payloads, recursive directory brute-forcing, race condition fuzzing, auth bypass.',
-                                                    est: 'Est. 3.5 hrs',
-                                                    rate: 'Heavy Traffic Generation',
-                                                },
-                                            ] as const
-                                        ).map((prof) => {
-                                            const active =
-                                                selectedProfile === prof.id;
-                                            return (
-                                                <button
-                                                    key={prof.id}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setSelectedProfile(
-                                                            prof.id,
-                                                        )
-                                                    }
-                                                    className={`relative w-full cursor-pointer rounded-xl p-3 text-left transition-all ${
-                                                        active
-                                                            ? 'bg-[#0f0f12] shadow-sm ring-2 ring-[#a78bfa]'
-                                                            : 'bg-[#09090b] hover:bg-[#0f0f12]'
-                                                    }`}
-                                                >
-                                                    <div className="flex items-start justify-between gap-2">
-                                                        <div className="flex items-start gap-2">
-                                                            <div
-                                                                className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${prof.iconBoxClass}`}
-                                                            >
-                                                                <span className="material-symbols-outlined text-[20px]">
-                                                                    {prof.icon}
-                                                                </span>
-                                                            </div>
-                                                            <div className="flex flex-col">
-                                                                <div className="flex items-center gap-2">
-                                                                    <span className="text-[15px] leading-[22px] font-semibold text-[#fafafa]">
-                                                                        {
-                                                                            prof.title
-                                                                        }
-                                                                    </span>
-                                                                    {'badge' in
-                                                                        prof &&
-                                                                        prof.badge && (
-                                                                            <span
-                                                                                className={`rounded px-1.5 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-bold ${prof.badgeClass}`}
-                                                                            >
-                                                                                {
-                                                                                    prof.badge
-                                                                                }
-                                                                            </span>
-                                                                        )}
-                                                                </div>
-                                                                <p className="mt-0.5 text-[12px] leading-[16px] text-[#a1a1aa]">
-                                                                    {prof.desc}
-                                                                </p>
-                                                                <div className="mt-2 flex items-center gap-3">
-                                                                    <span className="flex items-center gap-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#fafafa]">
-                                                                        <span className="material-symbols-outlined text-[15px] text-[#34d399]">
-                                                                            timer
-                                                                        </span>
-                                                                        {
-                                                                            prof.est
-                                                                        }
-                                                                    </span>
-                                                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#52525b]">
-                                                                        •
-                                                                    </span>
-                                                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#a1a1aa]">
-                                                                        {
-                                                                            prof.rate
-                                                                        }
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div
-                                                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full shadow-sm ${
-                                                                active
-                                                                    ? 'bg-[#a78bfa] text-[#0a0012]'
-                                                                    : 'bg-[#121215] text-transparent'
-                                                            }`}
-                                                        >
-                                                            <span className="material-symbols-outlined text-[16px] font-bold">
-                                                                check
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
+                                            <span className="text-[13px] font-semibold">
+                                                {asset.url}
+                                            </span>
+                                            <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
+                                                {asset.meta}
+                                            </span>
+                                        </button>
+                                    ))}
                                 </div>
+                            )}
+                        </div>
 
-                                {/* Rate Limit & Concurrency Sliders */}
-                                <div className="flex flex-col gap-3 rounded-xl bg-[#0f0f12] p-3">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <span className="material-symbols-outlined text-[18px] text-[#a78bfa]">
-                                                speed
-                                            </span>
-                                            <span className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-semibold text-[#fafafa]">
-                                                Throttling &amp; Concurrency
-                                            </span>
-                                        </div>
-                                        <span className="rounded bg-[#09090b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#fafafa] shadow-sm">
-                                            Worker Nodes: 8 Threads
-                                        </span>
-                                    </div>
-
-                                    <div className="flex flex-col gap-2">
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-[12px] leading-[16px] font-semibold text-[#fafafa]">
-                                                Request Rate Limit
-                                            </span>
-                                            <span className="font-['JetBrains_Mono',monospace] text-[13px] leading-[18px] font-bold text-[#a78bfa]">
-                                                {rateLimit} req/sec
-                                            </span>
-                                        </div>
-                                        <input
-                                            type="range"
-                                            min={5}
-                                            max={200}
-                                            step={5}
-                                            value={rateLimit}
-                                            onChange={(e) =>
-                                                setRateLimit(
-                                                    Number(e.target.value),
-                                                )
+                        {/* Attack Profile Cards */}
+                        <div className="flex flex-col gap-2">
+                            <label className="text-[12px] font-medium text-[#a1a1aa]">
+                                Execution Attack Profile
+                            </label>
+                            <div className="flex flex-col gap-2">
+                                {(
+                                    [
+                                        {
+                                            id: 'quick',
+                                            title: 'Quick OWASP Top 10',
+                                            badge: 'RECOMMENDED',
+                                            badgeClass:
+                                                'bg-[#a78bfa] text-[#0a0012]',
+                                            icon: 'bolt',
+                                            iconClass: 'text-[#a78bfa]',
+                                            desc: 'Non-intrusive surface check with light heuristic payloads.',
+                                            est: 'Est. 15 mins • Low Mutation',
+                                        },
+                                        {
+                                            id: 'api',
+                                            title: 'API Security Audit',
+                                            icon: 'api',
+                                            iconClass: 'text-[#34d399]',
+                                            desc: 'JWT key-confusion, BOLA/BFLA probes, and rate-limit testing.',
+                                            est: 'Est. 45 mins • Stateful Fuzzing',
+                                        },
+                                        {
+                                            id: 'deep',
+                                            title: 'Full Deep Attack Simulation',
+                                            badge: 'AGGRESSIVE',
+                                            badgeClass:
+                                                'bg-[#3b1111] text-[#ef4444]',
+                                            icon: 'crisis_alert',
+                                            iconClass: 'text-[#ef4444]',
+                                            desc: 'Full blind SQLi, directory brute-forcing, and race conditions.',
+                                            est: 'Est. 3.5 hrs • Heavy Traffic',
+                                        },
+                                    ] as const
+                                ).map((prof) => {
+                                    const active = selectedProfile === prof.id;
+                                    return (
+                                        <button
+                                            key={prof.id}
+                                            type="button"
+                                            onClick={() =>
+                                                setSelectedProfile(prof.id)
                                             }
-                                            className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-[#121215] accent-[#a78bfa]"
-                                        />
-                                        <div className="flex items-center justify-between font-['JetBrains_Mono',monospace] text-[10px] text-[#52525b]">
-                                            <span>5 req/s (Stealth)</span>
-                                            <span>50 req/s (Standard)</span>
-                                            <span>200 req/s (Stress)</span>
-                                        </div>
-
-                                        <div className="flex items-start gap-2 rounded-lg bg-[#09090b] p-2.5 shadow-sm">
-                                            <span
-                                                className={`material-symbols-outlined mt-0.5 text-[18px] ${
-                                                    rateLimit <= 100
-                                                        ? 'text-[#34d399]'
-                                                        : 'text-[#ef4444]'
-                                                }`}
-                                            >
-                                                {rateLimit <= 100
-                                                    ? 'verified'
-                                                    : 'warning'}
-                                            </span>
-                                            <p className="text-[12px] leading-[16px] text-[#fafafa]">
+                                            className={`flex w-full cursor-pointer items-start justify-between gap-3 rounded-xl border p-3.5 text-left transition-colors ${
+                                                active
+                                                    ? 'border-[#a78bfa] bg-[#0f0f12]'
+                                                    : 'border-[#18181b] bg-[#09090b] hover:bg-[#0f0f12]/60'
+                                            }`}
+                                        >
+                                            <div className="flex items-start gap-3">
                                                 <span
-                                                    className={`font-semibold ${
-                                                        rateLimit <= 100
-                                                            ? 'text-[#34d399]'
-                                                            : 'text-[#ef4444]'
-                                                    }`}
+                                                    className={`material-symbols-outlined mt-0.5 text-[20px] ${prof.iconClass}`}
                                                 >
-                                                    {rateLimit <= 100
-                                                        ? 'Safe for Internal Staging/Prod'
-                                                        : 'High Load Stress Mode'}
-                                                </span>{' '}
-                                                —{' '}
-                                                {rateLimit <= 100
-                                                    ? 'Will not trigger DDoS mitigation alerts or degrade upstream core banking response times.'
-                                                    : 'May trigger upstream rate limiters (429/503) on sensitive banking nodes.'}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-2 pt-2">
-                                        <div className="flex flex-col rounded-lg bg-[#09090b] p-2 shadow-sm">
-                                            <span className="text-[11px] leading-[14px] font-medium text-[#a1a1aa] uppercase">
-                                                Max Concurrent Threads
-                                            </span>
-                                            <div className="mt-1 flex items-baseline gap-1">
-                                                <span className="font-['Hanken_Grotesk',sans-serif] text-[22px] leading-[28px] font-semibold text-[#fafafa]">
-                                                    8
+                                                    {prof.icon}
                                                 </span>
-                                                <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#52525b]">
-                                                    workers
-                                                </span>
-                                            </div>
-                                            <span className="mt-0.5 text-[10px] text-[#a1a1aa]">
-                                                Auto-backoff on 429/503 errors
-                                            </span>
-                                        </div>
-                                        <div className="flex flex-col rounded-lg bg-[#09090b] p-2 shadow-sm">
-                                            <span className="text-[11px] leading-[14px] font-medium text-[#a1a1aa] uppercase">
-                                                TCP Keep-Alive Timeout
-                                            </span>
-                                            <div className="mt-1 flex items-baseline gap-1">
-                                                <span className="font-['Hanken_Grotesk',sans-serif] text-[22px] leading-[28px] font-semibold text-[#fafafa]">
-                                                    4,500
-                                                </span>
-                                                <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#52525b]">
-                                                    ms
-                                                </span>
-                                            </div>
-                                            <span className="mt-0.5 text-[10px] text-[#a1a1aa]">
-                                                HTTP/2 multiplexing active
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* OWASP Top 10 Modular Checklist */}
-                                <div className="flex flex-col gap-2">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <span className="material-symbols-outlined text-[18px] text-[#a78bfa]">
-                                                fact_check
-                                            </span>
-                                            <span className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-semibold text-[#fafafa]">
-                                                OWASP Checklist Modules
-                                            </span>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={selectAllModules}
-                                                className="cursor-pointer font-['JetBrains_Mono',monospace] text-[11px] text-[#a78bfa] hover:underline"
-                                            >
-                                                Select All
-                                            </button>
-                                            <span className="text-[#52525b]">
-                                                •
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={resetModules}
-                                                className="cursor-pointer font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa] hover:underline"
-                                            >
-                                                Reset
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex flex-col gap-1.5">
-                                        {modules.map((mod) => (
-                                            <label
-                                                key={mod.id}
-                                                className={`flex cursor-pointer items-center justify-between rounded-lg p-2.5 transition-colors hover:bg-[#121215] ${
-                                                    mod.checked
-                                                        ? 'bg-[#0f0f12]'
-                                                        : 'bg-[#0f0f12]/60'
-                                                }`}
-                                            >
-                                                <div className="flex min-w-0 items-center gap-2">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={mod.checked}
-                                                        onChange={() =>
-                                                            toggleModule(mod.id)
-                                                        }
-                                                        className="h-4 w-4 cursor-pointer rounded accent-[#a78bfa]"
-                                                    />
-                                                    <div className="flex min-w-0 flex-col">
-                                                        <span
-                                                            className={`text-[13px] leading-[18px] font-semibold ${
-                                                                mod.checked
-                                                                    ? 'text-[#fafafa]'
-                                                                    : 'text-[#52525b]'
-                                                            }`}
-                                                        >
-                                                            {mod.title}
+                                                <div>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="text-[14px] font-semibold text-[#fafafa]">
+                                                            {prof.title}
                                                         </span>
-                                                        <span
-                                                            className={`text-[11px] leading-[14px] ${
-                                                                mod.checked
-                                                                    ? 'text-[#a1a1aa]'
-                                                                    : 'text-[#52525b]'
-                                                            }`}
-                                                        >
-                                                            {mod.desc}
-                                                        </span>
+                                                        {'badge' in prof &&
+                                                            prof.badge && (
+                                                                <span
+                                                                    className={`rounded px-1.5 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-bold ${prof.badgeClass}`}
+                                                                >
+                                                                    {prof.badge}
+                                                                </span>
+                                                            )}
                                                     </div>
+                                                    <p className="mt-0.5 text-[12px] text-[#a1a1aa]">
+                                                        {prof.desc}
+                                                    </p>
+                                                    <span className="mt-1.5 inline-block font-['JetBrains_Mono',monospace] text-[11px] text-[#71717a]">
+                                                        {prof.est}
+                                                    </span>
                                                 </div>
-                                                <span
-                                                    className={`shrink-0 rounded px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-bold ${mod.badgeClass}`}
-                                                >
-                                                    {mod.code}
-                                                </span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Action Buttons Footer */}
-                                <div className="flex flex-col items-center gap-2 pt-2 sm:flex-row">
-                                    <button
-                                        type="button"
-                                        onClick={handleLaunchScan}
-                                        className={`flex w-full flex-1 cursor-pointer items-center justify-center gap-2 rounded bg-[#7c3aed] px-6 py-3 text-[15px] leading-[22px] font-semibold text-[#0a0012] shadow-md transition-all hover:bg-[#a78bfa] active:scale-[0.99] sm:w-auto ${
-                                            launchState !== 'idle'
-                                                ? 'pointer-events-none opacity-75'
-                                                : ''
-                                        }`}
-                                    >
-                                        {launchState === 'idle' && (
-                                            <>
-                                                <span className="material-symbols-outlined text-[20px]">
-                                                    play_arrow
-                                                </span>
-                                                <span>
-                                                    Launch Penetration Scan
-                                                </span>
-                                            </>
-                                        )}
-                                        {launchState === 'dispatching' && (
-                                            <>
-                                                <span className="material-symbols-outlined animate-spin text-[20px]">
-                                                    progress_activity
-                                                </span>
-                                                <span>
-                                                    Dispatching Engine...
-                                                </span>
-                                            </>
-                                        )}
-                                        {launchState === 'dispatched' && (
-                                            <>
-                                                <span className="material-symbols-outlined text-[20px]">
+                                            </div>
+                                            <span
+                                                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                                                    active
+                                                        ? 'bg-[#a78bfa] text-[#0a0012]'
+                                                        : 'bg-[#18181b] text-transparent'
+                                                }`}
+                                            >
+                                                <span className="material-symbols-outlined text-[14px] font-bold">
                                                     check
                                                 </span>
-                                                <span>Scan Dispatched!</span>
-                                            </>
-                                        )}
-                                    </button>
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Rate Limit & Concurrency */}
+                        <div className="flex flex-col gap-3 rounded-xl border border-[#18181b] bg-[#0f0f12] p-4">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[13px] font-semibold text-[#fafafa]">
+                                    Request Rate Limit
+                                </span>
+                                <span className="font-['JetBrains_Mono',monospace] text-[13px] font-bold text-[#a78bfa]">
+                                    {rateLimit} req/sec
+                                </span>
+                            </div>
+
+                            <input
+                                type="range"
+                                min={5}
+                                max={200}
+                                step={5}
+                                value={rateLimit}
+                                onChange={(e) =>
+                                    setRateLimit(Number(e.target.value))
+                                }
+                                className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#18181b] accent-[#a78bfa]"
+                            />
+
+                            <div className="flex justify-between font-['JetBrains_Mono',monospace] text-[10px] text-[#71717a]">
+                                <span>5 req/s (Stealth)</span>
+                                <span>50 req/s (Standard)</span>
+                                <span>200 req/s (Stress)</span>
+                            </div>
+
+                            <div className="flex items-start gap-2 border-t border-[#18181b] pt-2.5 text-[12px]">
+                                <span
+                                    className={`material-symbols-outlined mt-0.5 text-[16px] ${
+                                        rateLimit <= 100
+                                            ? 'text-[#34d399]'
+                                            : 'text-[#ef4444]'
+                                    }`}
+                                >
+                                    {rateLimit <= 100 ? 'verified' : 'warning'}
+                                </span>
+                                <span className="text-[#a1a1aa]">
+                                    <strong
+                                        className={
+                                            rateLimit <= 100
+                                                ? 'text-[#34d399]'
+                                                : 'text-[#ef4444]'
+                                        }
+                                    >
+                                        {rateLimit <= 100
+                                            ? 'Safe Mode'
+                                            : 'High Load Stress Mode'}
+                                    </strong>{' '}
+                                    • 8 concurrent threads • 4,500ms timeout
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* OWASP Checklist Modules */}
+                        <div className="flex flex-col gap-2">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[13px] font-semibold text-[#fafafa]">
+                                    OWASP Checklist Modules
+                                </span>
+                                <div className="flex items-center gap-2 text-[12px]">
                                     <button
                                         type="button"
-                                        onClick={() => {
-                                            setSavedNotice(true);
-                                            setTimeout(
-                                                () => setSavedNotice(false),
-                                                2000,
-                                            );
-                                        }}
-                                        className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded bg-[#121215] px-4 py-3 text-[13px] leading-[18px] font-medium text-[#fafafa] transition-colors hover:bg-[#18181b] sm:w-auto"
+                                        onClick={selectAllModules}
+                                        className="cursor-pointer font-medium text-[#a78bfa] hover:underline"
                                     >
-                                        <span className="material-symbols-outlined text-[18px]">
-                                            {savedNotice
-                                                ? 'check'
-                                                : 'bookmark_add'}
-                                        </span>
-                                        <span>
-                                            {savedNotice
-                                                ? 'Profile Saved'
-                                                : 'Save as Custom Profile'}
-                                        </span>
+                                        Select All
+                                    </button>
+                                    <span className="text-[#52525b]">•</span>
+                                    <button
+                                        type="button"
+                                        onClick={resetModules}
+                                        className="cursor-pointer text-[#a1a1aa] hover:underline"
+                                    >
+                                        Reset
                                     </button>
                                 </div>
                             </div>
+
+                            <div className="divide-y divide-[#121215] overflow-hidden rounded-xl border border-[#18181b]">
+                                {modules.map((mod) => (
+                                    <label
+                                        key={mod.id}
+                                        className="flex cursor-pointer items-center justify-between gap-3 bg-[#09090b] px-3.5 py-2.5 transition-colors hover:bg-[#0f0f12]"
+                                    >
+                                        <div className="flex min-w-0 items-center gap-2.5">
+                                            <input
+                                                type="checkbox"
+                                                checked={mod.checked}
+                                                onChange={() =>
+                                                    toggleModule(mod.id)
+                                                }
+                                                className="h-4 w-4 cursor-pointer rounded accent-[#a78bfa]"
+                                            />
+                                            <div className="min-w-0">
+                                                <div
+                                                    className={`truncate text-[13px] font-medium ${
+                                                        mod.checked
+                                                            ? 'text-[#fafafa]'
+                                                            : 'text-[#71717a]'
+                                                    }`}
+                                                >
+                                                    {mod.title}
+                                                </div>
+                                                <div className="truncate text-[11px] text-[#71717a]">
+                                                    {mod.desc}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span
+                                            className={`shrink-0 rounded px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-semibold ${mod.badgeClass}`}
+                                        >
+                                            {mod.code}
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Launch & Save Buttons */}
+                        <div className="flex flex-col gap-2 pt-1 sm:flex-row">
+                            <button
+                                type="button"
+                                onClick={handleLaunchScan}
+                                className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#7c3aed] px-5 py-2.5 text-[14px] font-semibold text-[#0a0012] transition-colors hover:bg-[#a78bfa] ${
+                                    launchState !== 'idle'
+                                        ? 'pointer-events-none opacity-75'
+                                        : ''
+                                }`}
+                            >
+                                {launchState === 'idle' && (
+                                    <>
+                                        <span className="material-symbols-outlined text-[19px]">
+                                            play_arrow
+                                        </span>
+                                        <span>Launch Penetration Scan</span>
+                                    </>
+                                )}
+                                {launchState === 'dispatching' && (
+                                    <>
+                                        <span className="material-symbols-outlined animate-spin text-[19px]">
+                                            progress_activity
+                                        </span>
+                                        <span>Dispatching...</span>
+                                    </>
+                                )}
+                                {launchState === 'dispatched' && (
+                                    <>
+                                        <span className="material-symbols-outlined text-[19px]">
+                                            check
+                                        </span>
+                                        <span>Scan Dispatched!</span>
+                                    </>
+                                )}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSavedNotice(true);
+                                    setTimeout(
+                                        () => setSavedNotice(false),
+                                        2000,
+                                    );
+                                }}
+                                className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#18181b] px-4 py-2.5 text-[13px] font-medium text-[#fafafa] transition-colors hover:bg-[#121215]"
+                            >
+                                <span className="material-symbols-outlined text-[18px]">
+                                    {savedNotice ? 'check' : 'bookmark_add'}
+                                </span>
+                                <span>
+                                    {savedNotice ? 'Saved' : 'Save Profile'}
+                                </span>
+                            </button>
                         </div>
                     </div>
 
-                    {/* RIGHT COLUMN: Active & Recent Scans Queue (52%) */}
-                    <div className="flex flex-col gap-3">
-                        <div className="flex flex-col items-start justify-between gap-2 rounded-xl bg-[#09090b] p-3 shadow-sm sm:flex-row sm:items-center">
-                            <div className="flex items-center gap-2">
-                                <span className="font-['Hanken_Grotesk',sans-serif] text-[18px] leading-[24px] font-semibold text-[#fafafa]">
-                                    Active &amp; Recent Scans Queue
-                                </span>
-                                <span className="rounded-full bg-[#ede9fe] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold text-[#2e1065]">
-                                    {filteredScans.length} Tasks
+                    {/* RIGHT COLUMN: Scans Queue */}
+                    <div className="flex flex-col gap-4">
+                        {/* Queue Toolbar */}
+                        <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#18181b] bg-[#09090b] p-4 sm:flex-row sm:items-center">
+                            <div className="flex items-center gap-2.5">
+                                <h2 className="font-['Hanken_Grotesk',sans-serif] text-[18px] font-semibold text-[#fafafa]">
+                                    Scans Queue
+                                </h2>
+                                <span className="rounded-full bg-[#ede9fe] px-2.5 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] font-bold text-[#2e1065]">
+                                    {filteredScans.length}
                                 </span>
                             </div>
 
-                            <div className="flex w-full items-center gap-2 sm:w-auto">
-                                <div className="flex items-center rounded-lg bg-[#121215] p-0.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <div className="flex items-center rounded-lg bg-[#0f0f12] p-0.5">
                                     {(
                                         [
                                             { key: 'all', label: 'All' },
@@ -855,10 +706,7 @@ export default function ScanPage() {
                                                 label: 'Running',
                                             },
                                             { key: 'queued', label: 'Queued' },
-                                            {
-                                                key: 'completed',
-                                                label: 'Completed',
-                                            },
+                                            { key: 'completed', label: 'Done' },
                                         ] as const
                                     ).map((tab) => (
                                         <button
@@ -867,10 +715,10 @@ export default function ScanPage() {
                                             onClick={() =>
                                                 setQueueFilter(tab.key)
                                             }
-                                            className={`cursor-pointer rounded-md px-2.5 py-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] transition-colors ${
+                                            className={`cursor-pointer rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                                 queueFilter === tab.key
-                                                    ? 'bg-[#a78bfa] font-semibold text-[#0a0012] shadow-sm'
-                                                    : 'font-medium text-[#a1a1aa] hover:text-[#fafafa]'
+                                                    ? 'bg-[#a78bfa] font-semibold text-[#0a0012]'
+                                                    : 'text-[#a1a1aa] hover:text-[#fafafa]'
                                             }`}
                                         >
                                             {tab.label}
@@ -879,6 +727,9 @@ export default function ScanPage() {
                                 </div>
 
                                 <div className="relative flex items-center">
+                                    <span className="material-symbols-outlined pointer-events-none absolute left-2.5 text-[16px] text-[#52525b]">
+                                        search
+                                    </span>
                                     <input
                                         type="text"
                                         value={queueSearch}
@@ -886,16 +737,13 @@ export default function ScanPage() {
                                             setQueueSearch(e.target.value)
                                         }
                                         placeholder="Filter ID/Target..."
-                                        className="h-8 w-36 rounded bg-[#0f0f12] pr-2 pl-7 text-[12px] leading-[16px] text-[#fafafa] placeholder:text-[#52525b] focus:ring-1 focus:ring-[#a78bfa] focus:outline-none lg:w-44"
+                                        className="h-8 w-40 rounded-lg border border-[#18181b] bg-[#0f0f12] pr-2.5 pl-8 text-[12px] text-[#fafafa] outline-none placeholder:text-[#71717a] focus:border-[#a78bfa]"
                                     />
-                                    <span className="material-symbols-outlined pointer-events-none absolute left-2 text-[16px] text-[#52525b]">
-                                        search
-                                    </span>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Real-time Scan Cards List */}
+                        {/* Scan Cards */}
                         <div className="flex flex-col gap-3">
                             {filteredScans.map((scan) => {
                                 if (
@@ -906,24 +754,17 @@ export default function ScanPage() {
                                     return (
                                         <div
                                             key={scan.id}
-                                            className="relative flex flex-col gap-3 overflow-hidden rounded-xl bg-[#09090b] p-4 shadow-sm ring-1 ring-[#a78bfa]/30"
+                                            className="flex flex-col gap-3.5 rounded-xl border border-[#a78bfa]/40 bg-[#09090b] p-5"
                                         >
-                                            <div
-                                                className={`absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-[#a78bfa] via-[#34d399] to-[#a78bfa] ${
-                                                    scan.status === 'running'
-                                                        ? 'animate-pulse'
-                                                        : 'opacity-40'
-                                                }`}
-                                            />
-                                            <div className="flex flex-col justify-between gap-2 pt-1 sm:flex-row sm:items-start">
-                                                <div className="flex flex-col">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="font-['JetBrains_Mono',monospace] text-[13px] leading-[18px] font-bold text-[#a78bfa]">
-                                                            Scan #{scan.id}
+                                            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                                                <div>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="font-['JetBrains_Mono',monospace] text-[12px] font-bold text-[#a78bfa]">
+                                                            #{scan.id}
                                                         </span>
-                                                        <span className="flex items-center gap-1.5 rounded-full bg-[#7c3aed] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold text-[#0a0012] shadow-sm">
+                                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#7c3aed] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-bold text-[#0a0012]">
                                                             <span
-                                                                className={`material-symbols-outlined text-[14px] ${
+                                                                className={`material-symbols-outlined text-[13px] ${
                                                                     scan.status ===
                                                                     'running'
                                                                         ? 'animate-spin'
@@ -940,102 +781,74 @@ export default function ScanPage() {
                                                                 ? 'RUNNING'
                                                                 : 'PAUSED'}
                                                         </span>
-                                                        <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#52525b]">
+                                                        <span className="text-[12px] text-[#71717a]">
                                                             {scan.worker}
                                                         </span>
                                                     </div>
-                                                    <h3 className="mt-1 text-[15px] leading-[22px] font-semibold text-[#fafafa]">
+                                                    <h3 className="mt-1.5 text-[15px] font-semibold text-[#fafafa]">
                                                         {scan.title}
                                                     </h3>
-                                                    <span className="mt-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#a1a1aa]">
+                                                    <p className="mt-0.5 font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
                                                         {scan.target}
-                                                    </span>
+                                                    </p>
                                                 </div>
 
-                                                <div className="flex shrink-0 flex-col rounded-lg bg-[#0f0f12] p-2 text-left sm:text-right">
-                                                    <span className="text-[11px] leading-[14px] font-medium text-[#a1a1aa] uppercase">
-                                                        Time Telemetry
-                                                    </span>
-                                                    <span className="mt-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#fafafa]">
-                                                        Elapsed: {scan.elapsed}
-                                                    </span>
-                                                    <span className="text-[10px] text-[#34d399]">
-                                                        Est. Remaining:{' '}
-                                                        {scan.remaining}
-                                                    </span>
+                                                <div className="text-left text-[12px] sm:text-right">
+                                                    <div className="font-['JetBrains_Mono',monospace] text-[#fafafa]">
+                                                        {scan.elapsed}
+                                                    </div>
+                                                    <div className="text-[11px] text-[#34d399]">
+                                                        ETA {scan.remaining}
+                                                    </div>
                                                 </div>
                                             </div>
 
+                                            {/* Progress */}
                                             <div className="flex flex-col gap-1.5">
-                                                <div className="flex items-center justify-between font-['JetBrains_Mono',monospace] text-[11px] leading-[14px]">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="font-bold text-[#a78bfa]">
+                                                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                                                    <span className="text-[#a1a1aa]">
+                                                        <strong className="text-[#a78bfa]">
                                                             {scan.progress}%
-                                                            Complete
-                                                        </span>
-                                                        <span className="text-[#52525b]">
-                                                            •
-                                                        </span>
-                                                        <span className="text-[#a1a1aa]">
-                                                            {scan.stage}
-                                                        </span>
-                                                    </div>
-                                                    <span className="font-medium text-[#52525b]">
+                                                        </strong>{' '}
+                                                        • {scan.stage}
+                                                    </span>
+                                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#71717a]">
                                                         {scan.requests}
                                                     </span>
                                                 </div>
-                                                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#18181b] p-0.5">
+                                                <div className="h-2 w-full overflow-hidden rounded-full bg-[#18181b]">
                                                     <div
-                                                        className="relative h-full rounded-full bg-[#a78bfa] transition-all duration-500"
+                                                        className="h-full rounded-full bg-[#a78bfa] transition-all duration-500"
                                                         style={{
                                                             width: `${scan.progress}%`,
                                                         }}
-                                                    >
-                                                        <div className="absolute inset-0 animate-[pulse_2s_infinite] bg-white/20" />
-                                                    </div>
+                                                    />
                                                 </div>
                                             </div>
 
-                                            <div className="flex flex-col justify-between gap-2 rounded-lg bg-[#0f0f12] p-3 sm:flex-row sm:items-center">
-                                                <div className="flex flex-col">
-                                                    <span className="text-[11px] leading-[14px] font-semibold text-[#52525b] uppercase">
-                                                        Live Threat Telemetry
+                                            {/* Findings + Active Thread */}
+                                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#0f0f12] px-3.5 py-2.5 text-[12px]">
+                                                <div className="flex items-center gap-2 font-['JetBrains_Mono',monospace] text-[11px] font-semibold">
+                                                    <span className="rounded bg-[#3b1111] px-2 py-0.5 text-[#ef4444]">
+                                                        {scan.high} High
                                                     </span>
-                                                    <div className="mt-1 flex items-center gap-2">
-                                                        <div className="flex items-center gap-1.5 rounded bg-[#3b1111] px-2.5 py-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold text-[#ef4444]">
-                                                            <span className="h-2 w-2 rounded-full bg-[#ef4444]" />
-                                                            <span>
-                                                                {scan.high} High
-                                                                Risk
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex items-center gap-1.5 rounded bg-[#27272a] px-2.5 py-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold text-[#a1a1aa]">
-                                                            <span className="h-2 w-2 rounded-full bg-[#71717a]" />
-                                                            <span>
-                                                                {scan.med}{' '}
-                                                                Medium
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex items-center gap-1.5 rounded bg-[#18181b] px-2.5 py-1 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#a1a1aa]">
-                                                            <span className="h-2 w-2 rounded-full bg-[#52525b]" />
-                                                            <span>
-                                                                {scan.low} Low
-                                                                Info
-                                                            </span>
-                                                        </div>
-                                                    </div>
+                                                    <span className="rounded bg-[#27272a] px-2 py-0.5 text-[#a1a1aa]">
+                                                        {scan.med} Med
+                                                    </span>
+                                                    <span className="rounded bg-[#18181b] px-2 py-0.5 text-[#a1a1aa]">
+                                                        {scan.low} Low
+                                                    </span>
                                                 </div>
-                                                <div className="flex items-center gap-1.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#34d399]">
-                                                    <span className="material-symbols-outlined text-[16px]">
+                                                <span className="flex items-center gap-1.5 font-['JetBrains_Mono',monospace] text-[11px] text-[#34d399]">
+                                                    <span className="material-symbols-outlined text-[15px]">
                                                         radar
                                                     </span>
-                                                    <span>
-                                                        {scan.activeThread}
-                                                    </span>
-                                                </div>
+                                                    {scan.activeThread}
+                                                </span>
                                             </div>
 
-                                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                            {/* Actions */}
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
                                                 <div className="flex items-center gap-2">
                                                     <button
                                                         type="button"
@@ -1044,9 +857,9 @@ export default function ScanPage() {
                                                                 scan.id,
                                                             )
                                                         }
-                                                        className="flex cursor-pointer items-center gap-1 rounded bg-[#121215] px-3 py-1.5 text-[12px] leading-[16px] font-medium text-[#fafafa] transition-colors hover:bg-[#18181b]"
+                                                        className="flex cursor-pointer items-center gap-1 rounded-md bg-[#18181b] px-3 py-1.5 text-[12px] font-medium text-[#fafafa] transition-colors hover:bg-[#121215]"
                                                     >
-                                                        <span className="material-symbols-outlined text-[16px] text-[#52525b]">
+                                                        <span className="material-symbols-outlined text-[15px] text-[#a1a1aa]">
                                                             {scan.status ===
                                                             'running'
                                                                 ? 'pause'
@@ -1055,8 +868,8 @@ export default function ScanPage() {
                                                         <span>
                                                             {scan.status ===
                                                             'running'
-                                                                ? 'Pause Scan'
-                                                                : 'Resume Scan'}
+                                                                ? 'Pause'
+                                                                : 'Resume'}
                                                         </span>
                                                     </button>
                                                     <button
@@ -1066,14 +879,15 @@ export default function ScanPage() {
                                                                 scan.id,
                                                             )
                                                         }
-                                                        className="flex cursor-pointer items-center gap-1 rounded bg-[#3b1111] px-3 py-1.5 text-[12px] leading-[16px] font-medium text-[#ef4444] transition-colors hover:bg-[#3b1111]/80"
+                                                        className="flex cursor-pointer items-center gap-1 rounded-md bg-[#3b1111] px-3 py-1.5 text-[12px] font-medium text-[#ef4444] transition-colors hover:bg-[#3b1111]/80"
                                                     >
-                                                        <span className="material-symbols-outlined text-[16px]">
+                                                        <span className="material-symbols-outlined text-[15px]">
                                                             cancel
                                                         </span>
                                                         <span>Abort</span>
                                                     </button>
                                                 </div>
+
                                                 <button
                                                     type="button"
                                                     onClick={() =>
@@ -1083,15 +897,15 @@ export default function ScanPage() {
                                                                 : scan.id,
                                                         )
                                                     }
-                                                    className="flex cursor-pointer items-center gap-1.5 rounded bg-[#18181b] px-3 py-1.5 text-[12px] leading-[16px] font-semibold text-[#a78bfa] transition-colors hover:bg-[#1e1e22]"
+                                                    className="flex cursor-pointer items-center gap-1.5 rounded-md bg-[#18181b] px-3 py-1.5 text-[12px] font-medium text-[#a78bfa] transition-colors hover:bg-[#1e1e22]"
                                                 >
-                                                    <span className="material-symbols-outlined text-[16px]">
+                                                    <span className="material-symbols-outlined text-[15px]">
                                                         terminal
                                                     </span>
                                                     <span>
                                                         {logsOpen
-                                                            ? 'Hide Stream Logs'
-                                                            : 'Live Stream Logs'}
+                                                            ? 'Hide Logs'
+                                                            : 'Live Logs'}
                                                     </span>
                                                 </button>
                                             </div>
@@ -1125,78 +939,69 @@ export default function ScanPage() {
                                     return (
                                         <div
                                             key={scan.id}
-                                            className="flex flex-col gap-2 rounded-xl bg-[#09090b] p-4 shadow-sm transition-shadow hover:shadow-md"
+                                            className="flex flex-col gap-3 rounded-xl border border-[#18181b] bg-[#09090b] p-5"
                                         >
                                             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
-                                                <div className="flex flex-col">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="font-['JetBrains_Mono',monospace] text-[13px] leading-[18px] font-bold text-[#fafafa]">
-                                                            Scan #{scan.id}
+                                                <div>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="font-['JetBrains_Mono',monospace] text-[12px] font-bold text-[#fafafa]">
+                                                            #{scan.id}
                                                         </span>
-                                                        <span className="flex items-center gap-1 rounded-full bg-[#18181b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold text-[#34d399]">
-                                                            <span className="material-symbols-outlined text-[14px]">
+                                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#18181b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-semibold text-[#34d399]">
+                                                            <span className="material-symbols-outlined text-[13px]">
                                                                 check_circle
                                                             </span>
                                                             COMPLETED
                                                         </span>
-                                                        <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#52525b]">
+                                                        <span className="text-[12px] text-[#71717a]">
                                                             {scan.duration ??
                                                                 scan.completedAgo}
                                                         </span>
                                                     </div>
-                                                    <h3 className="mt-1 text-[15px] leading-[22px] font-semibold text-[#fafafa]">
+                                                    <h3 className="mt-1.5 text-[15px] font-semibold text-[#fafafa]">
                                                         {scan.title}
                                                     </h3>
-                                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#a1a1aa]">
+                                                    <p className="mt-0.5 font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
                                                         {scan.target}
+                                                    </p>
+                                                </div>
+
+                                                <Link
+                                                    href="/vulnerability"
+                                                    prefetch
+                                                    className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg bg-[#a78bfa] px-3 py-1.5 text-[12px] font-semibold text-[#0a0012] transition-colors hover:bg-[#7c3aed] hover:text-[#fafafa]"
+                                                >
+                                                    <span>
+                                                        Findings (
+                                                        {scan.findingsTotal})
                                                     </span>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <Link
-                                                        href="/vulnerability"
-                                                        prefetch
-                                                        className="flex items-center gap-1.5 rounded bg-[#a78bfa] px-3 py-1.5 text-[12px] leading-[16px] font-semibold text-[#0a0012] shadow-sm transition-all hover:bg-[#7c3aed] hover:text-[#fafafa]"
-                                                    >
-                                                        <span>
-                                                            View Findings (
-                                                            {scan.findingsTotal}
-                                                            )
-                                                        </span>
-                                                        <span className="material-symbols-outlined text-[16px]">
-                                                            arrow_forward
-                                                        </span>
-                                                    </Link>
-                                                </div>
+                                                    <span className="material-symbols-outlined text-[15px]">
+                                                        arrow_forward
+                                                    </span>
+                                                </Link>
                                             </div>
 
-                                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#0f0f12] p-2">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-[11px] leading-[14px] font-medium text-[#52525b] uppercase">
-                                                        Discovered
-                                                        Vulnerabilities:
-                                                    </span>
-                                                    <span className="rounded bg-[#3b1111] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-bold text-[#ef4444]">
+                                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#18181b] pt-3 text-[12px]">
+                                                <div className="flex items-center gap-2 font-['JetBrains_Mono',monospace] text-[11px] font-semibold">
+                                                    <span className="rounded bg-[#3b1111] px-2 py-0.5 text-[#ef4444]">
                                                         {scan.high} High
                                                     </span>
-                                                    <span className="rounded bg-[#27272a] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#a1a1aa]">
-                                                        {scan.med} Medium
+                                                    <span className="rounded bg-[#27272a] px-2 py-0.5 text-[#a1a1aa]">
+                                                        {scan.med} Med
                                                     </span>
-                                                    <span className="rounded bg-[#18181b] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#a1a1aa]">
+                                                    <span className="rounded bg-[#18181b] px-2 py-0.5 text-[#a1a1aa]">
                                                         {scan.low} Low
                                                     </span>
                                                 </div>
-                                                {scan.urgent ? (
-                                                    <span className="flex items-center gap-1 font-['JetBrains_Mono',monospace] text-[11px] font-semibold text-[#ef4444]">
-                                                        <span className="material-symbols-outlined text-[14px]">
-                                                            warning
-                                                        </span>
-                                                        {scan.note}
-                                                    </span>
-                                                ) : (
-                                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#52525b]">
-                                                        {scan.note}
-                                                    </span>
-                                                )}
+                                                <span
+                                                    className={`text-[12px] ${
+                                                        scan.urgent
+                                                            ? 'font-medium text-[#ef4444]'
+                                                            : 'text-[#71717a]'
+                                                    }`}
+                                                >
+                                                    {scan.note}
+                                                </span>
                                             </div>
                                         </div>
                                     );
@@ -1205,69 +1010,71 @@ export default function ScanPage() {
                                 return (
                                     <div
                                         key={scan.id}
-                                        className="flex flex-col gap-2 rounded-xl bg-[#09090b] p-4 opacity-90 shadow-sm transition-opacity hover:opacity-100"
+                                        className="flex flex-col gap-3 rounded-xl border border-[#18181b] bg-[#09090b] p-5"
                                     >
                                         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
-                                            <div className="flex flex-col">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="font-['JetBrains_Mono',monospace] text-[13px] leading-[18px] font-bold text-[#52525b]">
-                                                        Scan #{scan.id}
+                                            <div>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="font-['JetBrains_Mono',monospace] text-[12px] font-bold text-[#71717a]">
+                                                        #{scan.id}
                                                     </span>
-                                                    <span className="flex items-center gap-1 rounded-full bg-[#121215] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] font-semibold text-[#a1a1aa]">
-                                                        <span className="material-symbols-outlined text-[14px]">
+                                                    <span className="inline-flex items-center gap-1 rounded-full bg-[#121215] px-2 py-0.5 font-['JetBrains_Mono',monospace] text-[10px] font-semibold text-[#a1a1aa]">
+                                                        <span className="material-symbols-outlined text-[13px]">
                                                             schedule
                                                         </span>
                                                         QUEUED
                                                     </span>
-                                                    <span className="font-['JetBrains_Mono',monospace] text-[11px] text-[#52525b]">
+                                                    <span className="text-[12px] text-[#71717a]">
                                                         {scan.scheduledAt}
                                                     </span>
                                                 </div>
-                                                <h3 className="mt-1 text-[15px] leading-[22px] font-semibold text-[#fafafa]">
+                                                <h3 className="mt-1.5 text-[15px] font-semibold text-[#fafafa]">
                                                     {scan.title}
                                                 </h3>
-                                                <span className="font-['JetBrains_Mono',monospace] text-[11px] leading-[14px] text-[#a1a1aa]">
+                                                <p className="mt-0.5 font-['JetBrains_Mono',monospace] text-[11px] text-[#a1a1aa]">
                                                     {scan.target}
-                                                </span>
+                                                </p>
                                             </div>
-                                            <div className="flex items-center gap-2">
+
+                                            <div className="flex items-center gap-1.5 self-start">
                                                 <Link
                                                     href="/management"
                                                     prefetch
-                                                    className="flex items-center gap-1 rounded bg-[#121215] px-3 py-1.5 text-[12px] leading-[16px] font-medium text-[#fafafa] transition-colors hover:bg-[#18181b]"
+                                                    className="inline-flex items-center gap-1 rounded-md bg-[#18181b] px-3 py-1.5 text-[12px] font-medium text-[#fafafa] transition-colors hover:bg-[#121215]"
                                                 >
-                                                    <span className="material-symbols-outlined text-[16px]">
+                                                    <span className="material-symbols-outlined text-[15px]">
                                                         edit
                                                     </span>
-                                                    <span>Edit Schedule</span>
+                                                    <span>Edit</span>
                                                 </Link>
                                                 <button
                                                     type="button"
                                                     onClick={() =>
                                                         handleAbortScan(scan.id)
                                                     }
-                                                    className="cursor-pointer rounded bg-[#121215] p-1.5 text-[#a1a1aa] transition-colors hover:bg-[#18181b]"
+                                                    className="cursor-pointer rounded-md bg-[#18181b] p-1.5 text-[#a1a1aa] transition-colors hover:bg-[#121215] hover:text-[#fafafa]"
                                                     title="Remove from queue"
                                                 >
-                                                    <span className="material-symbols-outlined text-[18px]">
-                                                        more_vert
+                                                    <span className="material-symbols-outlined text-[17px]">
+                                                        close
                                                     </span>
                                                 </button>
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center justify-between rounded-lg bg-[#0f0f12] p-2 font-['JetBrains_Mono',monospace] text-[11px] text-[#52525b]">
-                                            <span className="flex items-center gap-1">
-                                                <span className="material-symbols-outlined text-[14px]">
-                                                    lock_clock
-                                                </span>
-                                                {scan.note}
-                                            </span>
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#18181b] pt-2.5 text-[12px] text-[#71717a]">
+                                            <span>{scan.note}</span>
                                             <span>Worker Node standby</span>
                                         </div>
                                     </div>
                                 );
                             })}
+
+                            {filteredScans.length === 0 && (
+                                <div className="rounded-xl border border-[#18181b] bg-[#09090b] p-8 text-center text-[13px] text-[#a1a1aa]">
+                                    No scan tasks match your filter.
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
