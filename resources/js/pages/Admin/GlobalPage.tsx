@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import LayoutApp from '@/layouts/LayoutApp';
+import useZap from '@/hooks/useZap';
 
 export interface AuditRow {
     id: number | string;
@@ -139,6 +140,7 @@ export default function GlobalPage({
     audits = [],
     summary,
 }: GlobalPageProps) {
+
     const [filterText, setFilterText] = useState('');
 
     const currentRangeIndex = Math.max(
