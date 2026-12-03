@@ -1,0 +1,308 @@
+{
+  "info": {
+    "_postman_id": "ada8ec27-74fe-48c6-bc26-31fb86a14922",
+    "name": "ZAProxy",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "38340759"
+  },
+  "item": [
+    {
+      "name": "Version Check",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": true
+          }
+        ],
+        "url": {
+          "raw": "{{zapurl}}JSON/core/view/version/?apikey={{apikey}}",
+          "host": [
+            "{{zapurl}}JSON"
+          ],
+          "path": [
+            "core",
+            "view",
+            "version",
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{apikey}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Add Task Progress",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{zapurl}}JSON/spider/action/scan/?apikey={{apikey}}&url=http://localhost:8000/&recurse=true",
+          "host": [
+            "{{zapurl}}JSON"
+          ],
+          "path": [
+            "spider",
+            "action",
+            "scan",
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{apikey}}"
+            },
+            {
+              "key": "url",
+              "value": "http://localhost:8000/"
+            },
+            {
+              "key": "recurse",
+              "value": "true"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Progress Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{zapurl}}JSON/spider/view/status/?apikey={{apikey}}&scanid=0",
+          "host": [
+            "{{zapurl}}JSON"
+          ],
+          "path": [
+            "spider",
+            "view",
+            "status",
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{apikey}}"
+            },
+            {
+              "key": "scanid",
+              "value": "0"
+            },
+            {
+              "key": "recurse",
+              "value": "true",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Scan OWASP Top 10",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{zapurl}}JSON/core/view/alerts/?apikey={{apikey}}&url=http://localhost:8000/&start=0&count=500",
+          "host": [
+            "{{zapurl}}JSON"
+          ],
+          "path": [
+            "core",
+            "view",
+            "alerts",
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{apikey}}"
+            },
+            {
+              "key": "url",
+              "value": "http://localhost:8000/"
+            },
+            {
+              "key": "start",
+              "value": "0"
+            },
+            {
+              "key": "count",
+              "value": "500"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Scan OWASP Top 10 (Network Throttle)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{zapurl}}JSON/core/view/alerts/?apikey={{apikey}}&url=http://localhost:8000/&start=0&count=500",
+          "host": [
+            "{{zapurl}}JSON"
+          ],
+          "path": [
+            "core",
+            "view",
+            "alerts",
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{apikey}}"
+            },
+            {
+              "key": "url",
+              "value": "http://localhost:8000/"
+            },
+            {
+              "key": "start",
+              "value": "0"
+            },
+            {
+              "key": "count",
+              "value": "500"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Scan OWASP Top 10 (Rate limit)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{zapurl}}JSON/core/view/alerts/?apikey={{apikey}}&url=http://localhost:8000/&start=0&count=500",
+          "host": [
+            "{{zapurl}}JSON"
+          ],
+          "path": [
+            "core",
+            "view",
+            "alerts",
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{apikey}}"
+            },
+            {
+              "key": "url",
+              "value": "http://localhost:8000/"
+            },
+            {
+              "key": "start",
+              "value": "0"
+            },
+            {
+              "key": "count",
+              "value": "500"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Scan OWASP Top 10 (by risk)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{zapurl}}JSON/core/view/alerts/?apikey={{apikey}}&url=http://localhost:8000/&riskId=1&start=0",
+          "host": [
+            "{{zapurl}}JSON"
+          ],
+          "path": [
+            "core",
+            "view",
+            "alerts",
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{apikey}}"
+            },
+            {
+              "key": "url",
+              "value": "http://localhost:8000/"
+            },
+            {
+              "key": "riskId",
+              "value": "1"
+            },
+            {
+              "key": "start",
+              "value": "0"
+            },
+            {
+              "key": "count",
+              "value": "10",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Scan OWASP Top 10 (short)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{zapurl}}JSON/alert/view/alertsSummary/?apikey={{apikey}}&baseurl=http://localhost:8000/",
+          "host": [
+            "{{zapurl}}JSON"
+          ],
+          "path": [
+            "alert",
+            "view",
+            "alertsSummary",
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{apikey}}"
+            },
+            {
+              "key": "baseurl",
+              "value": "http://localhost:8000/"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "zapurl",
+      "value": ""
+    },
+    {
+      "key": "apikey",
+      "value": ""
+    }
+  ]
+}
