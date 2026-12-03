@@ -14,14 +14,12 @@ return new class extends Migration
         Schema::create('targets', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            // At least one of target_url / api_spec_url is enforced at the request-validation level.
-            $table->string('target_url')->nullable();
-            $table->string('api_spec_url')->nullable();
-            $table->string('target_type');
-            $table->string('environment');
+            $table->string('target_url');
+            $table->string('target_type')->index();
+            $table->string('environment')->index();
             $table->boolean('is_verified')->default(false);
-            $table->string('verification_token')->nullable();
-            $table->text('allowlist_note')->nullable();
+            // The default profile used by the "Scan" button on target rows.
+            $table->foreignId('scan_profile_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('created_by')->constrained('users');
             $table->timestamps();
         });

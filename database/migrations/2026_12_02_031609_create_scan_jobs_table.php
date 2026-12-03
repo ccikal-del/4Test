@@ -20,9 +20,6 @@ return new class extends Migration
             $table->unsignedTinyInteger('progress')->default(0);
             $table->timestamp('started_at')->nullable();
             $table->timestamp('finished_at')->nullable();
-            $table->unsignedInteger('summary_high')->default(0);
-            $table->unsignedInteger('summary_medium')->default(0);
-            $table->unsignedInteger('summary_low')->default(0);
             $table->index('scan_profile_id');
             // Timeline queries: vulnerability counts per target ordered by scan start.
             $table->index(['target_id', 'started_at']);

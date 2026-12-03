@@ -35,6 +35,7 @@ class GlobalController extends Controller
             ->get();
 
         $scanJobs = ScanJob::query()
+            ->with('vulnerabilities')
             ->whereRaw('COALESCE(started_at, created_at) >= ?', [$start])
             ->orderByRaw('COALESCE(started_at, created_at) asc')
             ->get();
@@ -47,9 +48,8 @@ class GlobalController extends Controller
                 ? (int) round((($currCount - $prevCount) / $prevCount) * 100)
                 : ($currCount > 0 ? 100 : 0);
 
-            $sparklineField = 'summary_'.$severity;
             $sparkline = $scanJobs
-                ->map(static fn (ScanJob $job): int => (int) $job->getAttribute($sparklineField))
+                ->map(static fn (ScanJob $job): int => $job->vulnerabilities->where('severity', $severity)->count())
                 ->values()
                 ->all();
 
@@ -62,13 +62,14 @@ class GlobalController extends Controller
 
         $trendSeries = $scanJobs->map(static function (ScanJob $job): array {
             $timestamp = $job->started_at ?? $job->created_at;
+            $counts = $job->severityCounts();
 
             return [
                 'label' => $timestamp?->format('M d H:i') ?? 'Scan #'.$job->id,
                 'critical' => 0,
-                'high' => (int) $job->summary_high,
-                'medium' => (int) $job->summary_medium,
-                'low' => (int) $job->summary_low,
+                'high' => $counts['high'],
+                'medium' => $counts['medium'],
+                'low' => $counts['low'],
             ];
         })->values()->all();
 
@@ -111,7 +112,7 @@ class GlobalController extends Controller
 
             $scopeParts = array_filter([
                 $target->environment ? strtoupper($target->environment) : null,
-                $target->target_url ?? $target->api_spec_url ?? $target->target_type,
+                $target->target_url,
             ]);
 
             return [

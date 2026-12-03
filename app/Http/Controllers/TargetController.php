@@ -8,7 +8,6 @@ use App\Models\Target;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,20 +28,17 @@ class TargetController extends Controller
             ->map(static function (Target $target) use ($defaultProfile): array {
                 $latestJob = $target->scanJobs->sortByDesc('id')->first();
                 $creatorName = $target->creator->name ?? 'System';
-                $status = $target->is_verified
-                    ? 'verified'
-                    : ($target->verification_token ? 'pending' : 'unverified');
+                $status = $target->is_verified ? 'verified' : 'unverified';
 
                 $subtitleParts = array_filter([
                     strtoupper($target->environment),
                     strtoupper($target->target_type),
-                    $target->allowlist_note,
                 ]);
 
                 return [
                     'id' => $target->id,
                     'name' => $target->name,
-                    'address' => $target->target_url ?? $target->api_spec_url ?? $target->name,
+                    'address' => $target->target_url,
                     'subtitle' => implode(' • ', $subtitleParts),
                     'icon' => match ($target->target_type) {
                         'api' => 'hub',
@@ -70,7 +66,6 @@ class TargetController extends Controller
             'maxDurationMinutes' => $profile->max_duration_minutes,
             'spiderEnabled' => $profile->spider_enabled,
             'activeScanEnabled' => $profile->active_scan_enabled,
-            'owaspFocus' => $profile->owasp_focus ?? [],
         ])->values()->all();
 
         $latestJob = ScanJob::query()
@@ -112,9 +107,10 @@ class TargetController extends Controller
             'target_type' => $validated['target_type'] ?? (str_contains(strtolower($address), 'api') ? 'api' : 'web'),
             'environment' => $validated['environment'] ?? 'staging',
             'is_verified' => false,
-            'verification_token' => Str::random(24),
-            'allowlist_note' => 'Added via Target Management',
         ]);
+        if (! empty($validated['scan_profile_id'])) {
+            $target->scanProfile()->associate(ScanProfile::query()->findOrFail($validated['scan_profile_id']));
+        }
         $target->creator()->associate($creator);
         $target->save();
 

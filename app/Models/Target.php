@@ -12,22 +12,21 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property string $name
- * @property string|null $target_url
- * @property string|null $api_spec_url
+ * @property string $target_url
  * @property string $target_type
  * @property string $environment
  * @property bool $is_verified
- * @property string|null $verification_token
- * @property string|null $allowlist_note
+ * @property int|null $scan_profile_id
  * @property int $created_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read ScanProfile|null $scanProfile
  * @property-read User $creator
  * @property-read Collection<int, ScanJob> $scanJobs
  * @property-read Collection<int, Vulnerability> $vulnerabilities
  * @property-read Collection<int, Report> $reports
  */
-#[Fillable(['name', 'target_url', 'api_spec_url', 'target_type', 'environment', 'is_verified', 'verification_token', 'allowlist_note'])]
+#[Fillable(['name', 'target_url', 'target_type', 'environment', 'is_verified'])]
 class Target extends Model
 {
     /**
@@ -40,6 +39,19 @@ class Target extends Model
         return [
             'is_verified' => 'boolean',
         ];
+    }
+
+    /**
+     * The URL ZAP should scan.
+     */
+    public function scanUrl(): string
+    {
+        return (string) $this->target_url;
+    }
+
+    public function scanProfile(): BelongsTo
+    {
+        return $this->belongsTo(ScanProfile::class);
     }
 
     public function creator(): BelongsTo

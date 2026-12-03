@@ -15,12 +15,12 @@ use Illuminate\Support\Carbon;
  * @property bool $spider_enabled
  * @property bool $active_scan_enabled
  * @property int $max_duration_minutes
- * @property array<int, string>|null $owasp_focus
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, ScanJob> $scanJobs
+ * @property-read Collection<int, Target> $targets
  */
-#[Fillable(['name', 'zap_scan_policy', 'spider_enabled', 'active_scan_enabled', 'max_duration_minutes', 'owasp_focus'])]
+#[Fillable(['name', 'zap_scan_policy', 'spider_enabled', 'active_scan_enabled', 'max_duration_minutes'])]
 class ScanProfile extends Model
 {
     /**
@@ -34,12 +34,16 @@ class ScanProfile extends Model
             'spider_enabled' => 'boolean',
             'active_scan_enabled' => 'boolean',
             'max_duration_minutes' => 'integer',
-            'owasp_focus' => 'array',
         ];
     }
 
     public function scanJobs(): HasMany
     {
         return $this->hasMany(ScanJob::class);
+    }
+
+    public function targets(): HasMany
+    {
+        return $this->hasMany(Target::class);
     }
 }

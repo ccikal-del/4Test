@@ -17,8 +17,7 @@ return new class extends Migration
             $table->string('zap_scan_policy');
             $table->boolean('spider_enabled')->default(true);
             $table->boolean('active_scan_enabled')->default(true);
-            $table->unsignedSmallInteger('max_duration_minutes')->default(60);
-            $table->json('owasp_focus')->nullable();
+            $table->unsignedInteger('max_duration_minutes')->default(30);
             $table->timestamps();
         });
     }

@@ -14,14 +14,16 @@ return new class extends Migration
         Schema::create('reports', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->string('scope_type');
-            $table->foreignId('target_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('scan_job_id')->nullable()->constrained()->nullOnDelete();
-            $table->string('format');
+            $table->string('scope_type')->default('target');
+            $table->string('format')->default('pdf');
             $table->string('file_path');
-            $table->foreignId('generated_by')->constrained('users');
             $table->text('executive_summary')->nullable();
-            $table->timestamp('created_at')->useCurrent();
+            $table->foreignId('target_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('generated_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('created_at');
+            // SQLite does not auto-index foreign-key columns (MySQL/InnoDB does).
+            $table->index('target_id');
+            $table->index('generated_by');
         });
     }
 

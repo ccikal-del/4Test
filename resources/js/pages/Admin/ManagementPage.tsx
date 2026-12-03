@@ -29,7 +29,6 @@ export interface ScanProfileOption {
     maxDurationMinutes: number;
     spiderEnabled: boolean;
     activeScanEnabled: boolean;
-    owaspFocus: string[];
 }
 
 export interface ManagementPageProps {

@@ -75,10 +75,6 @@ class ReportController extends Controller
             $mitigated = $job->vulnerabilities->whereIn('status', $resolvedStatuses)->count();
             $open = $job->vulnerabilities->whereNotIn('status', $resolvedStatuses)->count();
 
-            if ($job->vulnerabilities->isEmpty()) {
-                $open = (int) ($job->summary_high + $job->summary_medium + $job->summary_low);
-            }
-
             return [
                 'label' => $timestamp?->format('M d') ?? 'Scan #'.$job->id,
                 'mitigated' => $mitigated,
@@ -136,7 +132,7 @@ class ReportController extends Controller
                 return [
                     'id' => $target->id,
                     'name' => $target->name,
-                    'subtitle' => $target->target_url ?? $target->api_spec_url ?? strtoupper($target->environment),
+                    'subtitle' => $target->target_url,
                     'icon' => match ($target->target_type) {
                         'api' => 'api',
                         'web' => 'security_update',
@@ -154,7 +150,7 @@ class ReportController extends Controller
             ->all();
 
         $reports = Report::query()
-            ->with(['target', 'scanJob.scanProfile', 'generatedBy'])
+            ->with(['target', 'generatedBy'])
             ->latest('created_at')
             ->get()
             ->map(static fn (Report $report): array => [
@@ -166,7 +162,6 @@ class ReportController extends Controller
                 'executiveSummary' => $report->executive_summary,
                 'targetId' => $report->target_id,
                 'targetName' => $report->target?->name ?? 'All Targets',
-                'scanProfileName' => $report->scanJob?->scanProfile->name,
                 'generatedByName' => $report->generatedBy->name ?? 'System',
                 'createdAtFormatted' => $report->created_at?->format('M d, Y H:i') ?? 'N/A',
             ])

@@ -21,7 +21,7 @@ class ScanJobController extends Controller
             ->map(static fn (Target $target): array => [
                 'id' => $target->id,
                 'name' => $target->name,
-                'targetUrl' => $target->target_url ?? $target->api_spec_url ?? $target->name,
+                'targetUrl' => $target->target_url,
                 'targetType' => $target->target_type,
                 'environment' => $target->environment,
                 'isVerified' => $target->is_verified,
@@ -39,7 +39,6 @@ class ScanJobController extends Controller
                 'spiderEnabled' => $profile->spider_enabled,
                 'activeScanEnabled' => $profile->active_scan_enabled,
                 'maxDurationMinutes' => $profile->max_duration_minutes,
-                'owaspFocus' => $profile->owasp_focus ?? [],
             ])
             ->values()
             ->all();
@@ -67,6 +66,8 @@ class ScanJobController extends Controller
                 ->values()
                 ->all();
 
+            $counts = $activeJob->severityCounts();
+
             $activeScan = [
                 'id' => $activeJob->id,
                 'zapScanId' => $activeJob->zap_scan_id ?? (string) $activeJob->id,
@@ -75,17 +76,17 @@ class ScanJobController extends Controller
                 'elapsedText' => $elapsed,
                 'targetId' => $activeJob->target_id,
                 'targetName' => $activeJob->target->name,
-                'targetUrl' => $activeJob->target->target_url ?? $activeJob->target->api_spec_url ?? $activeJob->target->name,
+                'targetUrl' => $activeJob->target->target_url,
                 'profileName' => $activeJob->scanProfile->name,
-                'summaryHigh' => $activeJob->summary_high,
-                'summaryMedium' => $activeJob->summary_medium,
-                'summaryLow' => $activeJob->summary_low,
+                'summaryHigh' => $counts['high'],
+                'summaryMedium' => $counts['medium'],
+                'summaryLow' => $counts['low'],
                 'findings' => $findings,
             ];
         }
 
         $recentScans = ScanJob::query()
-            ->with(['target', 'scanProfile'])
+            ->with(['target', 'scanProfile', 'vulnerabilities'])
             ->where('status', 'completed')
             ->latest('finished_at')
             ->latest('id')
@@ -96,12 +97,12 @@ class ScanJobController extends Controller
                 'zapScanId' => $job->zap_scan_id ?? (string) $job->id,
                 'targetId' => $job->target_id,
                 'targetName' => $job->target->name,
-                'targetUrl' => $job->target->target_url ?? $job->target->api_spec_url ?? $job->target->name,
+                'targetUrl' => $job->target->target_url,
                 'profileName' => $job->scanProfile->name,
                 'finishedAtHuman' => ($job->finished_at ?? $job->updated_at)?->diffForHumans() ?? 'Recently',
-                'summaryHigh' => $job->summary_high,
-                'summaryMedium' => $job->summary_medium,
-                'summaryLow' => $job->summary_low,
+                'summaryHigh' => $job->severityCounts()['high'],
+                'summaryMedium' => $job->severityCounts()['medium'],
+                'summaryLow' => $job->severityCounts()['low'],
             ])
             ->values()
             ->all();

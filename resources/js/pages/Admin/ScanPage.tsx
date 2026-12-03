@@ -18,7 +18,6 @@ export interface ScanProfileItem {
     spiderEnabled: boolean;
     activeScanEnabled: boolean;
     maxDurationMinutes: number;
-    owaspFocus: string[];
 }
 
 export interface ActiveScanFinding {
@@ -78,65 +77,9 @@ export default function ScanPage({
         scanProfiles[0] ? String(scanProfiles[0].id) : '',
     );
     const [throttle, setThrottle] = useState(50);
-    const [disabledChecks, setDisabledChecks] = useState<string[]>([]);
     const [submitting, setSubmitting] = useState(false);
     const [scanStartedNotice, setScanStartedNotice] = useState(false);
     const [updatingStatus, setUpdatingStatus] = useState(false);
-
-    const allOwaspCategories = useMemo(() => {
-        const set = new Set<string>();
-        for (const profile of scanProfiles) {
-            for (const item of profile.owaspFocus ?? []) {
-                set.add(item);
-            }
-        }
-        return Array.from(set);
-    }, [scanProfiles]);
-
-    const currentProfile = useMemo(
-        () =>
-            scanProfiles.find((p) => String(p.id) === selectedProfileId) ??
-            scanProfiles[0] ??
-            null,
-        [scanProfiles, selectedProfileId],
-    );
-
-    const checks = useMemo(() => {
-        const activeFocus = new Set(currentProfile?.owaspFocus ?? []);
-        return allOwaspCategories.map((category) => {
-            const [code, ...rest] = category.split('-');
-            const label = rest.join('-').trim();
-            return {
-                id: category,
-                title: label ? `${code}: ${label}` : category,
-                desc: activeFocus.has(category)
-                    ? `Enabled in ${currentProfile?.name ?? 'profile'}`
-                    : 'Optional OWASP check module',
-                checked:
-                    activeFocus.has(category) &&
-                    !disabledChecks.includes(category),
-            };
-        });
-    }, [allOwaspCategories, currentProfile, disabledChecks]);
-
-    const allChecked =
-        checks.length > 0 && checks.every((item) => item.checked);
-
-    const toggleAllChecks = () => {
-        if (allChecked) {
-            setDisabledChecks(allOwaspCategories);
-        } else {
-            setDisabledChecks([]);
-        }
-    };
-
-    const toggleSingleCheck = (id: string) => {
-        setDisabledChecks((prev) =>
-            prev.includes(id)
-                ? prev.filter((item) => item !== id)
-                : [...prev, id],
-        );
-    };
 
     const handleStartScan = () => {
         if (!selectedTargetId || !selectedProfileId || submitting) {
@@ -284,12 +227,11 @@ export default function ScanPage({
                                             <button
                                                 key={prof.id}
                                                 type="button"
-                                                onClick={() => {
+                                                onClick={() =>
                                                     setSelectedProfileId(
                                                         String(prof.id),
-                                                    );
-                                                    setDisabledChecks([]);
-                                                }}
+                                                    )
+                                                }
                                                 className={`group relative flex cursor-pointer flex-col justify-between gap-4 overflow-hidden rounded-lg p-4 text-left shadow-sm transition-all ${
                                                     active
                                                         ? 'bg-[#18181b] ring-1 ring-[#a78bfa]/40'
@@ -425,62 +367,6 @@ export default function ScanPage({
                                 </span>
                             </button>
                         </div>
-                    </section>
-
-                    {/* OWASP Top 10 Check Scope Card */}
-                    <section className="flex flex-col gap-4 rounded-xl bg-[#121215] p-6 shadow-sm">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <span className="material-symbols-outlined text-[18px] text-[#a78bfa]">
-                                    checklist
-                                </span>
-                                <h3 className="text-sm font-semibold text-[#fafafa]">
-                                    OWASP Top 10 Check Scope
-                                </h3>
-                            </div>
-                            {checks.length > 0 && (
-                                <button
-                                    type="button"
-                                    onClick={toggleAllChecks}
-                                    className="cursor-pointer font-mono text-[11px] text-[#a78bfa] hover:underline"
-                                >
-                                    {allChecked ? 'Deselect All' : 'Select All'}
-                                </button>
-                            )}
-                        </div>
-
-                        {checks.length === 0 ? (
-                            <div className="rounded-lg bg-[#0f0f12] p-4 font-mono text-xs text-[#71717a]">
-                                No OWASP focus checks configured in scan
-                                profiles.
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-1 gap-2.5 pt-1 md:grid-cols-2">
-                                {checks.map((item) => (
-                                    <label
-                                        key={item.id}
-                                        className="flex cursor-pointer items-center gap-3 rounded-lg bg-[#0f0f12] p-3 transition-colors select-none hover:bg-[#18181b]"
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            checked={item.checked}
-                                            onChange={() =>
-                                                toggleSingleCheck(item.id)
-                                            }
-                                            className="h-4 w-4 cursor-pointer rounded bg-[#1e1e22] accent-[#a78bfa]"
-                                        />
-                                        <div className="flex min-w-0 flex-col">
-                                            <span className="truncate text-xs font-medium text-[#fafafa]">
-                                                {item.title}
-                                            </span>
-                                            <span className="truncate text-[11px] text-[#a1a1aa]">
-                                                {item.desc}
-                                            </span>
-                                        </div>
-                                    </label>
-                                ))}
-                            </div>
-                        )}
                     </section>
                 </div>
 

@@ -11,16 +11,14 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $title
  * @property string $scope_type
- * @property int|null $target_id
- * @property int|null $scan_job_id
  * @property string $format
  * @property string $file_path
- * @property int $generated_by
  * @property string|null $executive_summary
+ * @property int|null $target_id
+ * @property int|null $generated_by
  * @property Carbon|null $created_at
  * @property-read Target|null $target
- * @property-read ScanJob|null $scanJob
- * @property-read User $generatedBy
+ * @property-read User|null $generatedBy
  */
 #[Fillable(['title', 'scope_type', 'format', 'file_path', 'executive_summary'])]
 class Report extends Model
@@ -33,11 +31,6 @@ class Report extends Model
     public function target(): BelongsTo
     {
         return $this->belongsTo(Target::class);
-    }
-
-    public function scanJob(): BelongsTo
-    {
-        return $this->belongsTo(ScanJob::class);
     }
 
     public function generatedBy(): BelongsTo

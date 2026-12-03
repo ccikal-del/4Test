@@ -24,7 +24,6 @@ export interface ReportArchiveItem {
     executiveSummary: string | null;
     targetId: number | null;
     targetName: string;
-    scanProfileName: string | null;
     generatedByName: string;
     createdAtFormatted: string;
 }
