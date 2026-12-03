@@ -45,7 +45,7 @@ class ZapController extends Controller
             $response = Http::get("{$zapUrl}/JSON/spider/action/scan/", [
                 'apikey' => $apiKey,
                 'url' => $request->url,
-                'recurse' => 'true'
+                'recurse' => 'true',
             ]);
 
             if ($response->successful()) {
@@ -69,14 +69,15 @@ class ZapController extends Controller
         }
     }
 
-    public function scanOWASP(Request $request) {
+    public function scanOWASP(Request $request)
+    {
         $zapUrl = env('ZAP_URL');
         $apiKey = env('ZAP_API_KEY');
 
         try {
             $response = Http::get("{$zapUrl}/JSON/core/view/alerts/", [
                 'apikey' => $apiKey,
-                'url' => $request->url
+                'baseurl' => $request->url,
             ]);
 
             if ($response->successful()) {
@@ -100,14 +101,15 @@ class ZapController extends Controller
         }
     }
 
-    public function scanOWASPShort(Request $request) {
+    public function scanOWASPShort(Request $request)
+    {
         $zapUrl = env('ZAP_URL');
         $apiKey = env('ZAP_API_KEY');
 
         try {
             $response = Http::get("{$zapUrl}/JSON/alert/view/alertsSummary/", [
                 'apikey' => $apiKey,
-                'baseurl' => $request->url
+                'baseurl' => $request->url,
             ]);
 
             if ($response->successful()) {

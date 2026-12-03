@@ -120,19 +120,17 @@ class ScanJobController extends Controller
         $validated = $request->validate([
             'target_id' => ['required', 'exists:targets,id'],
             'scan_profile_id' => ['required', 'exists:scan_profiles,id'],
+            'zap_scan_id' => ['nullable', 'string', 'max:255'],
         ]);
 
         $target = Target::query()->findOrFail($validated['target_id']);
         $profile = ScanProfile::query()->findOrFail($validated['scan_profile_id']);
 
         $scanJob = new ScanJob([
-            'zap_scan_id' => (string) random_int(1004, 9999),
+            'zap_scan_id' => $validated['zap_scan_id'] ?? (string) random_int(1004, 9999),
             'status' => 'queued',
             'progress' => 0,
             'started_at' => now(),
-            'summary_high' => 0,
-            'summary_medium' => 0,
-            'summary_low' => 0,
         ]);
         $scanJob->target()->associate($target);
         $scanJob->scanProfile()->associate($profile);

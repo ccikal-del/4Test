@@ -1,11 +1,11 @@
-import { api } from "@/axios/axios"
+import { api } from '@/axios/axios';
 
-export const addTaskAPI = (url: any) => {
-    api.get('/addtask', url);
-}
-export const scanOWASPAPI = (url: any) => {
-    api.get('/scanowasp', url);
-}
-export const scanOWASPShort = (url: any) => {
-    api.get('/scanowasp/short', url);
-}
+export const addTaskAPI = (url: string) => {
+    return api.get('/addtask', { params: { url } });
+};
+export const scanOWASPAPI = (url: string) => {
+    return api.get('/scanowasp', { params: { url } });
+};
+export const scanOWASPShort = (url: string) => {
+    return api.get('/scanowasp/short', { params: { url } });
+};

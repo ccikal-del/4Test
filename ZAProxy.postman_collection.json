@@ -7,6 +7,104 @@
   },
   "item": [
     {
+      "name": "API",
+      "item": [
+        {
+          "name": "Add Task",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"url\": \"https://dashboard.momnjo.my.id/\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{laravelurl}}add-task",
+              "host": [
+                "{{laravelurl}}add-task"
+              ],
+              "query": [
+                {
+                  "key": "",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Scan OWASP",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"url\": \"https://dashboard.momnjo.my.id/\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{laravelurl}}add-task",
+              "host": [
+                "{{laravelurl}}add-task"
+              ],
+              "query": [
+                {
+                  "key": "",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Scan OWASP Short",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"url\": \"https://dashboard.momnjo.my.id/\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{laravelurl}}scanowasp/short",
+              "host": [
+                "{{laravelurl}}scanowasp"
+              ],
+              "path": [
+                "short"
+              ],
+              "query": [
+                {
+                  "key": "",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Version Check",
       "request": {
         "method": "GET",
@@ -302,6 +400,10 @@
     },
     {
       "key": "apikey",
+      "value": ""
+    },
+    {
+      "key": "laravelurl",
       "value": ""
     }
   ]

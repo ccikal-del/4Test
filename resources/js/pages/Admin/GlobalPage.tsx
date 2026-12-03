@@ -7,6 +7,7 @@ export interface AuditRow {
     id: number | string;
     name: string;
     scope: string;
+    targetUrl?: string;
     icon: string;
     high: number;
     med: number;
@@ -46,6 +47,13 @@ export interface GlobalPageProps {
         averageRiskScore: number;
         remediationVelocityPercent: number;
     };
+}
+
+interface LiveSeverityCounts {
+    high: number;
+    medium: number;
+    low: number;
+    informational: number;
 }
 
 const RANGES = [
@@ -121,7 +129,12 @@ function buildTrendChart(series: TrendPoint[]) {
         return { points, path };
     };
 
-    const yTicks = [maxVal, Math.round((maxVal * 2) / 3), Math.round(maxVal / 3), 0];
+    const yTicks = [
+        maxVal,
+        Math.round((maxVal * 2) / 3),
+        Math.round(maxVal / 3),
+        0,
+    ];
 
     return {
         yTicks,
@@ -140,8 +153,91 @@ export default function GlobalPage({
     audits = [],
     summary,
 }: GlobalPageProps) {
-
     const [filterText, setFilterText] = useState('');
+    const [liveSummaries, setLiveSummaries] = useState<
+        Record<string, LiveSeverityCounts>
+    >({});
+    const { scanOWASPShort } = useZap();
+
+    const auditTargetKey = useMemo(
+        () => audits.map((row) => `${row.id}:${row.targetUrl ?? ''}`).join('|'),
+        [audits],
+    );
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadLiveSummaries = async () => {
+            const results = await Promise.all(
+                audits.map(async (row) => {
+                    const url =
+                        row.targetUrl ?? row.scope.split(' • ').pop() ?? '';
+
+                    if (!url) {
+                        return null;
+                    }
+
+                    const response = await scanOWASPShort(url);
+                    const summary = (
+                        response?.data as
+                            | { alertsSummary?: Record<string, number> }
+                            | undefined
+                    )?.alertsSummary;
+
+                    if (!response?.success || !summary) {
+                        return null;
+                    }
+
+                    return [
+                        String(row.id),
+                        {
+                            high: Number(summary.High ?? 0),
+                            medium: Number(summary.Medium ?? 0),
+                            low: Number(summary.Low ?? 0),
+                            informational: Number(summary.Informational ?? 0),
+                        },
+                    ] as const;
+                }),
+            );
+
+            if (cancelled) {
+                return;
+            }
+
+            const next: Record<string, LiveSeverityCounts> = {};
+
+            for (const result of results) {
+                if (result) {
+                    next[result[0]] = result[1];
+                }
+            }
+
+            setLiveSummaries(next);
+        };
+
+        void loadLiveSummaries();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [auditTargetKey, scanOWASPShort]);
+
+    const liveTotals = useMemo(() => {
+        const values = Object.values(liveSummaries);
+
+        if (values.length === 0) {
+            return null;
+        }
+
+        return values.reduce(
+            (totals, item) => ({
+                high: totals.high + item.high,
+                medium: totals.medium + item.medium,
+                low: totals.low + item.low,
+            }),
+            { high: 0, medium: 0, low: 0 },
+        );
+    }, [liveSummaries]);
 
     const currentRangeIndex = Math.max(
         0,
@@ -177,7 +273,10 @@ export default function GlobalPage({
             accentText: 'text-[#ef4444]',
             iconBg: 'bg-[#ef4444]/15 text-[#ef4444]',
             gradient: 'from-[#3b1111]/40',
-            data: metrics.high,
+            data: {
+                ...metrics.high,
+                count: liveTotals?.high ?? metrics.high.count,
+            },
         },
         {
             key: 'medium',
@@ -186,7 +285,10 @@ export default function GlobalPage({
             accentText: 'text-amber-400',
             iconBg: 'bg-amber-400/15 text-amber-400',
             gradient: 'from-[#2e1f08]/60',
-            data: metrics.medium,
+            data: {
+                ...metrics.medium,
+                count: liveTotals?.medium ?? metrics.medium.count,
+            },
         },
         {
             key: 'low',
@@ -195,7 +297,10 @@ export default function GlobalPage({
             accentText: 'text-[#34d399]',
             iconBg: 'bg-[#34d399]/15 text-[#34d399]',
             gradient: 'from-[#065f46]/40',
-            data: metrics.low,
+            data: {
+                ...metrics.low,
+                count: liveTotals?.low ?? metrics.low.count,
+            },
         },
     ] as const;
 
@@ -249,7 +354,9 @@ export default function GlobalPage({
                         <span className="material-symbols-outlined text-[16px]">
                             file_download
                         </span>
-                        <span className="hidden sm:inline">Reports / Export</span>
+                        <span className="hidden sm:inline">
+                            Reports / Export
+                        </span>
                     </Link>
                 </div>
             </div>
@@ -399,7 +506,10 @@ export default function GlobalPage({
                                 ))}
 
                                 {[
-                                    { series: chart.critical, color: '#ef4444' },
+                                    {
+                                        series: chart.critical,
+                                        color: '#ef4444',
+                                    },
                                     { series: chart.high, color: '#a78bfa' },
                                     { series: chart.medium, color: '#f59e0b' },
                                     { series: chart.low, color: '#34d399' },
@@ -508,105 +618,115 @@ export default function GlobalPage({
                                     </td>
                                 </tr>
                             ) : (
-                                filteredRows.map((row) => (
-                                    <tr
-                                        key={row.id}
-                                        className="group rounded-lg transition-colors hover:bg-[#18181b]/60"
-                                    >
-                                        <td className="px-3 py-3">
-                                            <div className="flex items-center gap-3">
-                                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#18181b] text-[#a78bfa] transition-transform group-hover:scale-105">
+                                filteredRows.map((row) => {
+                                    const live = liveSummaries[String(row.id)];
+                                    const high = live?.high ?? row.high;
+                                    const med = live?.medium ?? row.med;
+                                    const low = live?.low ?? row.low;
+
+                                    return (
+                                        <tr
+                                            key={row.id}
+                                            className="group rounded-lg transition-colors hover:bg-[#18181b]/60"
+                                        >
+                                            <td className="px-3 py-3">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#18181b] text-[#a78bfa] transition-transform group-hover:scale-105">
+                                                        <span className="material-symbols-outlined text-[18px]">
+                                                            {row.icon ||
+                                                                'security'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex flex-col">
+                                                        <span className="leading-tight font-medium text-[#fafafa]">
+                                                            {row.name}
+                                                        </span>
+                                                        <span className="font-mono text-[10px] text-[#71717a]">
+                                                            {row.scope}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-3 py-3">
+                                                <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                                                    <span className="inline-flex items-center gap-1 rounded bg-[#3b1111]/60 px-1.5 py-0.5 text-[#ef4444]">
+                                                        <span className="material-symbols-outlined text-[12px]">
+                                                            local_fire_department
+                                                        </span>
+                                                        {high}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1 rounded bg-[#2e1f08]/80 px-1.5 py-0.5 text-amber-400">
+                                                        <span className="material-symbols-outlined text-[12px]">
+                                                            shield
+                                                        </span>
+                                                        {med}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1 rounded bg-[#065f46]/60 px-1.5 py-0.5 text-[#34d399]">
+                                                        <span className="material-symbols-outlined text-[12px]">
+                                                            lock_open
+                                                        </span>
+                                                        {low}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="px-3 py-3">
+                                                {row.statusStyle ===
+                                                    'green' && (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#065f46]/60 px-2 py-0.5 text-[11px] font-medium text-[#34d399]">
+                                                        <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
+                                                        {row.status}
+                                                    </span>
+                                                )}
+                                                {row.statusStyle ===
+                                                    'amber' && (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2e1f08]/80 px-2 py-0.5 text-[11px] font-medium text-amber-400">
+                                                        <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                                                        {row.status}
+                                                    </span>
+                                                )}
+                                                {row.statusStyle === 'red' && (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3b1111]/60 px-2 py-0.5 text-[11px] font-medium text-[#ef4444]">
+                                                        <span className="h-1.5 w-1.5 rounded-full bg-[#ef4444]" />
+                                                        {row.status}
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="px-3 py-3 text-center">
+                                                <span
+                                                    className={`inline-block rounded bg-[#1e1e22] px-2.5 py-0.5 font-mono font-bold ${getScoreColor(row.score)}`}
+                                                >
+                                                    {row.score}
+                                                </span>
+                                            </td>
+                                            <td className="px-3 py-3">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="w-8 font-mono text-[11px] text-[#71717a]">
+                                                        {row.remediation}%
+                                                    </span>
+                                                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1e1e22]">
+                                                        <div
+                                                            className="h-full rounded-full bg-[#a78bfa]"
+                                                            style={{
+                                                                width: `${Math.min(100, Math.max(0, row.remediation))}%`,
+                                                            }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-3 py-3 text-right">
+                                                <Link
+                                                    href={`/vulnerabilities?target_id=${row.id}`}
+                                                    prefetch
+                                                    className="inline-flex rounded p-1 text-[#71717a] transition-colors hover:bg-[#1e1e22] hover:text-[#fafafa]"
+                                                >
                                                     <span className="material-symbols-outlined text-[18px]">
-                                                        {row.icon || 'security'}
+                                                        more_horiz
                                                     </span>
-                                                </div>
-                                                <div className="flex flex-col">
-                                                    <span className="leading-tight font-medium text-[#fafafa]">
-                                                        {row.name}
-                                                    </span>
-                                                    <span className="font-mono text-[10px] text-[#71717a]">
-                                                        {row.scope}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-3 py-3">
-                                            <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                                                <span className="inline-flex items-center gap-1 rounded bg-[#3b1111]/60 px-1.5 py-0.5 text-[#ef4444]">
-                                                    <span className="material-symbols-outlined text-[12px]">
-                                                        local_fire_department
-                                                    </span>
-                                                    {row.high}
-                                                </span>
-                                                <span className="inline-flex items-center gap-1 rounded bg-[#2e1f08]/80 px-1.5 py-0.5 text-amber-400">
-                                                    <span className="material-symbols-outlined text-[12px]">
-                                                        shield
-                                                    </span>
-                                                    {row.med}
-                                                </span>
-                                                <span className="inline-flex items-center gap-1 rounded bg-[#065f46]/60 px-1.5 py-0.5 text-[#34d399]">
-                                                    <span className="material-symbols-outlined text-[12px]">
-                                                        lock_open
-                                                    </span>
-                                                    {row.low}
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td className="px-3 py-3">
-                                            {row.statusStyle === 'green' && (
-                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#065f46]/60 px-2 py-0.5 text-[11px] font-medium text-[#34d399]">
-                                                    <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
-                                                    {row.status}
-                                                </span>
-                                            )}
-                                            {row.statusStyle === 'amber' && (
-                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2e1f08]/80 px-2 py-0.5 text-[11px] font-medium text-amber-400">
-                                                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                                                    {row.status}
-                                                </span>
-                                            )}
-                                            {row.statusStyle === 'red' && (
-                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3b1111]/60 px-2 py-0.5 text-[11px] font-medium text-[#ef4444]">
-                                                    <span className="h-1.5 w-1.5 rounded-full bg-[#ef4444]" />
-                                                    {row.status}
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td className="px-3 py-3 text-center">
-                                            <span
-                                                className={`inline-block rounded bg-[#1e1e22] px-2.5 py-0.5 font-mono font-bold ${getScoreColor(row.score)}`}
-                                            >
-                                                {row.score}
-                                            </span>
-                                        </td>
-                                        <td className="px-3 py-3">
-                                            <div className="flex items-center gap-3">
-                                                <span className="w-8 font-mono text-[11px] text-[#71717a]">
-                                                    {row.remediation}%
-                                                </span>
-                                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1e1e22]">
-                                                    <div
-                                                        className="h-full rounded-full bg-[#a78bfa]"
-                                                        style={{
-                                                            width: `${Math.min(100, Math.max(0, row.remediation))}%`,
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-3 py-3 text-right">
-                                            <Link
-                                                href={`/vulnerabilities?target_id=${row.id}`}
-                                                prefetch
-                                                className="inline-flex rounded p-1 text-[#71717a] transition-colors hover:bg-[#1e1e22] hover:text-[#fafafa]"
-                                            >
-                                                <span className="material-symbols-outlined text-[18px]">
-                                                    more_horiz
-                                                </span>
-                                            </Link>
-                                        </td>
-                                    </tr>
-                                ))
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
                             )}
                         </tbody>
                     </table>

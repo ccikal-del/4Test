@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { type ReactNode, useMemo, useState } from 'react';
 import LayoutApp from '@/layouts/LayoutApp';
+import useZap from '@/hooks/useZap';
 
 export interface ScanTargetOption {
     id: number;
@@ -64,6 +65,17 @@ export interface ScanPageProps {
     recentScans: RecentScanItem[];
 }
 
+interface OwaspAlert {
+    alert: string;
+    risk: string;
+    url: string;
+    param?: string;
+}
+
+interface OwaspResult {
+    alerts?: OwaspAlert[];
+}
+
 export default function ScanPage({
     targets,
     scanProfiles,
@@ -80,27 +92,53 @@ export default function ScanPage({
     const [submitting, setSubmitting] = useState(false);
     const [scanStartedNotice, setScanStartedNotice] = useState(false);
     const [updatingStatus, setUpdatingStatus] = useState(false);
+    const [owaspResult, setOwaspResult] = useState<OwaspResult | null>(null);
+    const [scanError, setScanError] = useState<string | null>(null);
+    const { scanOWASP } = useZap();
 
-    const handleStartScan = () => {
-        if (!selectedTargetId || !selectedProfileId || submitting) {
+    const owaspAlerts = useMemo(() => owaspResult?.alerts ?? [], [owaspResult]);
+
+    const owaspCounts = useMemo(
+        () =>
+            owaspAlerts.reduce(
+                (counts, alert) => {
+                    const risk = alert.risk.toLowerCase();
+                    if (risk === 'high') counts.high += 1;
+                    else if (risk === 'medium') counts.medium += 1;
+                    else if (risk === 'low') counts.low += 1;
+                    else counts.informational += 1;
+
+                    return counts;
+                },
+                { high: 0, medium: 0, low: 0, informational: 0 },
+            ),
+        [owaspAlerts],
+    );
+
+    const handleStartScan = async () => {
+        const target = targets.find(
+            (item) => String(item.id) === selectedTargetId,
+        );
+
+        if (!target || !selectedProfileId || submitting) {
             return;
         }
+
         setSubmitting(true);
-        router.post(
-            '/scan-jobs',
-            {
-                target_id: Number(selectedTargetId),
-                scan_profile_id: Number(selectedProfileId),
-            },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setScanStartedNotice(true);
-                    setTimeout(() => setScanStartedNotice(false), 2000);
-                },
-                onFinish: () => setSubmitting(false),
-            },
-        );
+        setScanError(null);
+
+        const response = await scanOWASP(target.targetUrl);
+
+        if (!response?.success) {
+            setScanError(response?.message ?? 'Unable to fetch ZAP alerts.');
+            setSubmitting(false);
+            return;
+        }
+
+        setOwaspResult((response.data ?? null) as OwaspResult | null);
+        setScanStartedNotice(true);
+        setTimeout(() => setScanStartedNotice(false), 2000);
+        setSubmitting(false);
     };
 
     const handleUpdateStatus = (nextStatus: string) => {
@@ -339,7 +377,7 @@ export default function ScanPage({
                                 </span>
                                 <span>
                                     {scanStartedNotice
-                                        ? 'Scan job queued in database.'
+                                        ? 'ZAP alerts loaded successfully.'
                                         : 'Policy check passed. No production lockups detected.'}
                                 </span>
                             </div>
@@ -360,9 +398,9 @@ export default function ScanPage({
                                 </span>
                                 <span>
                                     {submitting
-                                        ? 'Queueing...'
+                                        ? 'Scanning...'
                                         : scanStartedNotice
-                                          ? 'Scan Queued'
+                                          ? 'Alerts Loaded'
                                           : 'Start Security Scan'}
                                 </span>
                             </button>
@@ -572,6 +610,83 @@ export default function ScanPage({
                             </div>
                         )}
                     </section>
+
+                    {/* Live OWASP Alerts Card */}
+                    {(owaspResult !== null || scanError !== null) && (
+                        <section className="flex flex-col gap-4 rounded-xl bg-[#121215] p-6 shadow-sm">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <span className="material-symbols-outlined text-[18px] text-[#a78bfa]">
+                                        radar
+                                    </span>
+                                    <h3 className="text-sm font-semibold text-[#fafafa]">
+                                        Live OWASP ZAP Alerts
+                                    </h3>
+                                </div>
+                                <span className="rounded bg-[#18181b] px-2 py-0.5 font-mono text-[11px] text-[#a1a1aa]">
+                                    {owaspAlerts.length} ALERTS
+                                </span>
+                            </div>
+
+                            {scanError !== null ? (
+                                <div className="rounded-lg bg-[#3b1111]/60 p-4 font-mono text-xs text-[#fca5a5]">
+                                    {scanError}
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <div className="flex flex-col rounded-lg bg-[#0f0f12] p-3">
+                                            <span className="font-mono text-[11px] tracking-wider text-[#ef4444] uppercase">
+                                                High
+                                            </span>
+                                            <span className="mt-1 text-xl font-bold text-[#fafafa]">
+                                                {owaspCounts.high}
+                                            </span>
+                                        </div>
+                                        <div className="flex flex-col rounded-lg bg-[#0f0f12] p-3">
+                                            <span className="font-mono text-[11px] tracking-wider text-[#a78bfa] uppercase">
+                                                Medium
+                                            </span>
+                                            <span className="mt-1 text-xl font-bold text-[#fafafa]">
+                                                {owaspCounts.medium}
+                                            </span>
+                                        </div>
+                                        <div className="flex flex-col rounded-lg bg-[#0f0f12] p-3">
+                                            <span className="font-mono text-[11px] tracking-wider text-[#71717a] uppercase">
+                                                Low
+                                            </span>
+                                            <span className="mt-1 text-xl font-bold text-[#fafafa]">
+                                                {owaspCounts.low}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex max-h-64 flex-col gap-0 overflow-y-auto rounded-lg bg-[#09090b] p-3 font-mono text-[11px]">
+                                        {owaspAlerts.length === 0 ? (
+                                            <div className="text-[#71717a]">
+                                                &gt; No alerts returned for this
+                                                target.
+                                            </div>
+                                        ) : (
+                                            owaspAlerts.map((alert, index) => (
+                                                <div
+                                                    key={`${alert.url}-${alert.alert}-${index}`}
+                                                    className="truncate text-[#fafafa]"
+                                                >
+                                                    &gt; [
+                                                    {alert.risk.toUpperCase()}]{' '}
+                                                    {alert.alert}
+                                                    {alert.param
+                                                        ? ` (${alert.param})`
+                                                        : ''}
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </>
+                            )}
+                        </section>
+                    )}
 
                     {/* Recent Completed Scans Card */}
                     <section className="flex flex-col gap-4 rounded-xl bg-[#121215] p-6 shadow-sm">

@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
 import LayoutApp from '@/layouts/LayoutApp';
+import useZap from '@/hooks/useZap';
 
 type TargetStatus = 'verified' | 'pending' | 'unverified';
 type FilterTab = 'all' | 'verified' | 'action';
@@ -55,6 +56,7 @@ export default function ManagementPage({
     const [activeTab, setActiveTab] = useState<FilterTab>('all');
     const [busyId, setBusyId] = useState<number | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    const { addTask } = useZap();
 
     const handleAddTarget = () => {
         const val = targetInput.trim();
@@ -81,17 +83,27 @@ export default function ManagementPage({
         );
     };
 
-    const handleTriggerScan = (row: TargetRow) => {
+    const handleTriggerScan = async (row: TargetRow) => {
         const profileId = row.profileId ?? scanProfiles[0]?.id;
         if (!profileId) {
             return;
         }
         setBusyId(row.id);
+
+        const response = await addTask(row.address);
+        const zapScanId = response?.data?.scan;
+
+        if (!response?.success || !zapScanId) {
+            setBusyId(null);
+            return;
+        }
+
         router.post(
             '/scan-jobs',
             {
                 target_id: row.id,
                 scan_profile_id: profileId,
+                zap_scan_id: String(zapScanId),
             },
             {
                 preserveScroll: true,

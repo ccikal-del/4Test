@@ -119,6 +119,7 @@ class GlobalController extends Controller
                 'id' => $target->id,
                 'name' => $target->name,
                 'scope' => implode(' • ', $scopeParts),
+                'targetUrl' => $target->target_url,
                 'icon' => match ($target->target_type) {
                     'api' => 'api',
                     'web' => 'language',
