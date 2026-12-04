@@ -2,59 +2,8 @@ import { Head, Link, router } from '@inertiajs/react';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import LayoutApp from '@/layouts/LayoutApp';
 import useZap from '@/hooks/useZap';
-
-export interface AuditRow {
-    id: number | string;
-    name: string;
-    scope: string;
-    targetUrl?: string;
-    icon: string;
-    high: number;
-    med: number;
-    low: number;
-    status: string;
-    statusStyle: 'green' | 'amber' | 'red';
-    score: number;
-    remediation: number;
-}
-
-export interface RiskMetric {
-    count: number;
-    changePercent: number;
-    sparkline: number[];
-}
-
-export interface TrendPoint {
-    label: string;
-    critical: number;
-    high: number;
-    medium: number;
-    low: number;
-}
-
-export interface GlobalPageProps {
-    lastSyncedText?: string | null;
-    selectedRange?: string;
-    metrics: {
-        high: RiskMetric;
-        medium: RiskMetric;
-        low: RiskMetric;
-    };
-    trendSeries: TrendPoint[];
-    audits: AuditRow[];
-    summary: {
-        totalRepositories: number;
-        averageRiskScore: number;
-        remediationVelocityPercent: number;
-    };
-}
-
-interface LiveSeverityCounts {
-    high: number;
-    medium: number;
-    low: number;
-    informational: number;
-}
+import HeaderGlobalSection from '@/features/global/HeaderGlobalSection';
+import { GlobalPageProps, LiveSeverityCounts, TrendPoint } from '@/types/global';
 
 const RANGES = [
     { value: '7d', label: 'Last 7 Days' },
@@ -312,25 +261,7 @@ export default function GlobalPage({
 
             {/* Top Header / Context Row */}
             <div className="mb-6 flex flex-col justify-between gap-4 pt-4 md:flex-row md:items-end">
-                <div>
-                    <div className="mb-1 flex items-center gap-2">
-                        <span className="inline-flex items-center rounded bg-[#7c3aed]/30 px-2 py-0.5 font-mono text-[10px] tracking-wider text-[#a78bfa] uppercase">
-                            Live Threat Posture
-                        </span>
-                        <span className="font-mono text-xs text-[#71717a]">
-                            {lastSyncedText
-                                ? `SEC-ENG // SYNCED ${lastSyncedText}`
-                                : 'SEC-ENG // LIVE DATABASE'}
-                        </span>
-                    </div>
-                    <h1 className="text-2xl font-bold tracking-tight text-[#fafafa] lg:text-3xl">
-                        Executive Security Dashboard
-                    </h1>
-                    <p className="mt-0.5 text-xs text-[#a1a1aa] lg:text-sm">
-                        Cross-system posture, threat exposure, and active
-                        project mitigation.
-                    </p>
-                </div>
+                <HeaderGlobalSection/>
 
                 {/* Time range selector & quick actions */}
                 <div className="flex items-center gap-2.5">
