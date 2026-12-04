@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{zapurl}}JSON/alert/view/alertsSummary/?apikey={{apikey}}&baseurl=http://localhost:8000/"
+method: GET
+queryParams:
+  apikey: "{{apikey}}"
+  baseurl: http://localhost:8000/
+order: 8000

@@ -2,6 +2,10 @@
 workspace:
   id: 8b621b92-2480-4717-88dc-bcac69b77283
 
+cloudResources:
+  collections:
+    ../postman/collections/ZAProxy: 0f6abbae-79d1-4915-85a7-f756d68c5f30
+
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
 #localResources:

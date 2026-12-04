@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{zapurl}}JSON/core/view/alerts/?apikey={{apikey}}&url=http://localhost:8000/&riskId=1&start=0"
+method: GET
+queryParams:
+  - key: apikey
+    value: "{{apikey}}"
+  - key: url
+    value: http://localhost:8000/
+  - key: riskId
+    value: "1"
+  - key: start
+    value: "0"
+  - key: count
+    value: "10"
+    disabled: true
+order: 7000

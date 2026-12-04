@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{zapurl}}JSON/spider/view/status/?apikey={{apikey}}&scanid=0"
+method: GET
+queryParams:
+  - key: apikey
+    value: "{{apikey}}"
+  - key: scanid
+    value: "0"
+  - key: recurse
+    value: "true"
+    disabled: true
+order: 3000

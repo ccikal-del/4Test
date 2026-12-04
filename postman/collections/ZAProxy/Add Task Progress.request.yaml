@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{zapurl}}JSON/spider/action/scan/?apikey={{apikey}}&url=http://localhost:8000/&recurse=true"
+method: GET
+queryParams:
+  apikey: "{{apikey}}"
+  url: http://localhost:8000/
+  recurse: "true"
+order: 2000

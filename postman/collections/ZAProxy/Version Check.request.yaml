@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{zapurl}}JSON/core/view/version/?apikey={{apikey}}"
+method: GET
+headers:
+  - key: Accept
+    value: application/json
+    disabled: true
+queryParams:
+  apikey: "{{apikey}}"
+order: 1000

@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{zapurl}}JSON/core/view/alerts/?apikey={{apikey}}&url=http://localhost:8000/&start=0&count=500"
+method: GET
+queryParams:
+  apikey: "{{apikey}}"
+  url: http://localhost:8000/
+  start: "0"
+  count: "500"
+order: 4000
