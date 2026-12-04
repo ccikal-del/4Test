@@ -11,3 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/addtask', [ZapController::class, 'addTask']);
 Route::get('/scanowasp', [ZapController::class, 'scanOWASP']);
 Route::get('/scanowasp/short', [ZapController::class, 'scanOWASPShort']);
+Route::get('/scanowasp/byrisk', [ZapController::class, 'scanOWASPByRisk']);
+Route::get('/scanowasp/ratelimit', [ZapController::class, 'scanOWASPRateLimit']);
+Route::get('/scanowasp/networkthrottle', [ZapController::class, 'scanOWASPNetworkThrottle']);
+Route::get('/progress', [ZapController::class, 'progressCheck']);
