@@ -1,4 +1,3 @@
-
 export interface ScanTargetOption {
     id: number;
     name: string;
@@ -70,4 +69,33 @@ export interface OwaspAlert {
 
 export interface OwaspResult {
     alerts?: OwaspAlert[];
+}
+
+export interface ScanConfigurationSectionProps {
+    targets: ScanTargetOption[];
+    scanProfiles: ScanProfileItem[];
+    selectedTargetId: string;
+    selectedProfileId: string;
+    throttle: number;
+    submitting: boolean;
+    scanStartedNotice: boolean;
+    onTargetChange: (targetId: string) => void;
+    onProfileChange: (profileId: string) => void;
+    onThrottleChange: (throttle: number) => void;
+    onStartScan: () => void;
+}
+
+export interface ActiveScanSectionProps {
+    activeScan: ActiveScanData | null;
+    updatingStatus: boolean;
+    onUpdateStatus: (status: string) => void;
+}
+
+export interface OwaspAlertsSectionProps {
+    result: OwaspResult | null;
+    error: string | null;
+}
+
+export interface RecentScansSectionProps {
+    recentScans: RecentScanItem[];
 }

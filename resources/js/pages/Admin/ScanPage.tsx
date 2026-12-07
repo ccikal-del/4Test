@@ -1,14 +1,12 @@
 import { Head, router } from '@inertiajs/react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import LayoutApp from '@/layouts/LayoutApp';
 import useZap from '@/hooks/useZap';
-
-import ScanConfigurationSection from '@/features/scan/components/ScanConfigurationSection';
 import ActiveScanSection from '@/features/scan/components/ActiveScanSection';
 import OwaspAlertsSection from '@/features/scan/components/OwaspAlertsSection';
 import RecentScansSection from '@/features/scan/components/RecentScansSection';
-
-import type { OwaspResult, ScanPageProps } from '@/features/scan/type/scan';
+import ScanConfigurationSection from '@/features/scan/components/ScanConfigurationSection';
+import { OwaspResult, ScanPageProps } from '@/features/scan/type/scan';
 
 export default function ScanPage({
     targets,
@@ -29,25 +27,6 @@ export default function ScanPage({
     const [owaspResult, setOwaspResult] = useState<OwaspResult | null>(null);
     const [scanError, setScanError] = useState<string | null>(null);
     const { scanOWASP } = useZap();
-
-    const owaspAlerts = useMemo(() => owaspResult?.alerts ?? [], [owaspResult]);
-
-    const owaspCounts = useMemo(
-        () =>
-            owaspAlerts.reduce(
-                (counts, alert) => {
-                    const risk = alert.risk.toLowerCase();
-                    if (risk === 'high') counts.high += 1;
-                    else if (risk === 'medium') counts.medium += 1;
-                    else if (risk === 'low') counts.low += 1;
-                    else counts.informational += 1;
-
-                    return counts;
-                },
-                { high: 0, medium: 0, low: 0, informational: 0 },
-            ),
-        [owaspAlerts],
-    );
 
     const handleStartScan = async () => {
         const target = targets.find(
@@ -79,6 +58,7 @@ export default function ScanPage({
         if (!activeScan || updatingStatus) {
             return;
         }
+
         setUpdatingStatus(true);
         router.patch(
             `/scan-jobs/${activeScan.id}/status`,
@@ -90,9 +70,6 @@ export default function ScanPage({
         );
     };
 
-    const isPaused = activeScan?.status === 'paused';
-    const isStopped = activeScan?.status === 'stopped';
-
     return (
         <div className="flex w-full flex-col pb-16">
             <Head title="Scan Center" />
@@ -103,14 +80,14 @@ export default function ScanPage({
                         targets={targets}
                         scanProfiles={scanProfiles}
                         selectedTargetId={selectedTargetId}
-                        setSelectedTargetId={setSelectedTargetId}
                         selectedProfileId={selectedProfileId}
-                        setSelectedProfileId={setSelectedProfileId}
                         throttle={throttle}
-                        setThrottle={setThrottle}
                         submitting={submitting}
                         scanStartedNotice={scanStartedNotice}
-                        handleStartScan={handleStartScan}
+                        onTargetChange={setSelectedTargetId}
+                        onProfileChange={setSelectedProfileId}
+                        onThrottleChange={setThrottle}
+                        onStartScan={handleStartScan}
                     />
                 </div>
 
@@ -118,19 +95,13 @@ export default function ScanPage({
                     <ActiveScanSection
                         activeScan={activeScan}
                         updatingStatus={updatingStatus}
-                        isPaused={Boolean(isPaused)}
-                        isStopped={Boolean(isStopped)}
-                        handleUpdateStatus={handleUpdateStatus}
+                        onUpdateStatus={handleUpdateStatus}
                     />
 
-                    {(owaspResult !== null || scanError !== null) && (
-                        <OwaspAlertsSection
-                            owaspResult={owaspResult}
-                            scanError={scanError}
-                            owaspAlerts={owaspAlerts}
-                            owaspCounts={owaspCounts}
-                        />
-                    )}
+                    <OwaspAlertsSection
+                        result={owaspResult}
+                        error={scanError}
+                    />
 
                     <RecentScansSection recentScans={recentScans} />
                 </div>
