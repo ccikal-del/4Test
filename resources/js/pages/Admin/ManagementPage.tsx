@@ -7,7 +7,6 @@ import ManagementHeaderSection from '@/features/management/components/Management
 import AddTargetSection from '@/features/management/components/AddTargetSection';
 import TargetsListSection from '@/features/management/components/TargetsListSection';
 
-
 import type {
     FilterTab,
     ManagementPageProps,
@@ -179,12 +178,6 @@ export default function ManagementPage({
                 handleTriggerVerify={handleTriggerVerify}
                 handleRemove={handleRemove}
             />
-
-<<<<<<< HEAD
-            <ActivityLogSection latestJobMeta={latestJobMeta ?? null} />
-=======
-          
->>>>>>> 54b8e14 (Update project)
         </div>
     );
 }
