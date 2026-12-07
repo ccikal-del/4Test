@@ -93,6 +93,7 @@ class TargetController extends Controller
             'target_type' => ['nullable', 'in:web,api'],
             'environment' => ['nullable', 'string', 'max:50'],
             'scan_profile_id' => ['nullable', 'exists:scan_profiles,id'],
+            'zap_scan_id' => ['nullable', 'string', 'max:255'],
         ]);
 
         $creator = $request->user() ?? User::query()->firstOrFail();
@@ -108,11 +109,26 @@ class TargetController extends Controller
             'environment' => $validated['environment'] ?? 'staging',
             'is_verified' => false,
         ]);
+        $profile = null;
         if (! empty($validated['scan_profile_id'])) {
-            $target->scanProfile()->associate(ScanProfile::query()->findOrFail($validated['scan_profile_id']));
+            $profile = ScanProfile::query()->findOrFail($validated['scan_profile_id']);
+            $target->scanProfile()->associate($profile);
         }
         $target->creator()->associate($creator);
         $target->save();
+
+        // ZAP starts the spider when /addtask is called, so store its scan id as a scan job.
+        if ($profile !== null && ! empty($validated['zap_scan_id'])) {
+            $scanJob = new ScanJob([
+                'zap_scan_id' => $validated['zap_scan_id'],
+                'status' => 'running',
+                'progress' => 0,
+                'started_at' => now(),
+            ]);
+            $scanJob->target()->associate($target);
+            $scanJob->scanProfile()->associate($profile);
+            $scanJob->save();
+        }
 
         return back();
     }

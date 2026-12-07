@@ -33,7 +33,7 @@ export default function ManagementPage({
     const { addTask } = useZap();
 
     // Tambah target
-    const handleAddTarget = () => {
+    const handleAddTarget = async () => {
         const val = targetInput.trim();
 
         if (!val) {
@@ -42,7 +42,15 @@ export default function ManagementPage({
             return;
         }
 
+        if (submitting) {
+            return;
+        }
+
         setSubmitting(true);
+
+        // Mulai spider ZAP dulu supaya scan id-nya bisa disimpan di scan job.
+        const response = await addTask(val);
+        const zapScanId = response?.data?.scan;
 
         router.post(
             '/targets',
@@ -51,6 +59,7 @@ export default function ManagementPage({
                 scan_profile_id: selectedProfileId
                     ? Number(selectedProfileId)
                     : null,
+                zap_scan_id: zapScanId ? String(zapScanId) : null,
             },
             {
                 preserveScroll: true,
@@ -117,13 +126,9 @@ export default function ManagementPage({
     };
 
     // Hitung jumlah target
-    const verifiedCount = targets.filter(
-        (t) => t.status === 'verified',
-    ).length;
+    const verifiedCount = targets.filter((t) => t.status === 'verified').length;
 
-    const actionCount = targets.filter(
-        (t) => t.status !== 'verified',
-    ).length;
+    const actionCount = targets.filter((t) => t.status !== 'verified').length;
 
     // Filter target
     const filteredTargets = targets.filter((t) => {
@@ -176,9 +181,7 @@ export default function ManagementPage({
                 handleRemove={handleRemove}
             />
 
-            <ActivityLogSection
-                latestJobMeta={latestJobMeta ?? null}
-            />
+            <ActivityLogSection latestJobMeta={latestJobMeta ?? null} />
         </div>
     );
 }

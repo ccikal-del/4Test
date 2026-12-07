@@ -169,7 +169,7 @@ function ScanConfigurationSection({
             </div>
 
             {/* Step 3: throttle */}
-            <div className="flex flex-col gap-3 rounded-lg bg-[#0f0f12] p-4">
+            {/* <div className="flex flex-col gap-3 rounded-lg bg-[#0f0f12] p-4">
                 <div className="flex items-center justify-between">
                     <label className="flex items-center gap-2 text-xs font-medium tracking-wider text-[#a1a1aa] uppercase">
                         <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#1e1e22] text-[10px] font-bold text-[#a78bfa]">
@@ -206,7 +206,7 @@ function ScanConfigurationSection({
                     <span>Production Safe (50/s)</span>
                     <span>Aggressive (250/s)</span>
                 </div>
-            </div>
+            </div> */}
 
             {/* CTA */}
             <div className="flex flex-col items-center justify-between gap-4 pt-2 sm:flex-row">

@@ -8,6 +8,8 @@ use App\Models\Target;
 use App\Models\Vulnerability;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -48,6 +50,14 @@ class ScanJobController extends Controller
             ->whereIn('status', ['running', 'queued', 'paused'])
             ->latest('id')
             ->first();
+
+        if ($activeJob !== null) {
+            $this->syncProgress($activeJob);
+
+            if (! in_array($activeJob->status, ['running', 'queued', 'paused'], true)) {
+                $activeJob = null;
+            }
+        }
 
         $activeScan = null;
         if ($activeJob !== null) {
@@ -113,6 +123,156 @@ class ScanJobController extends Controller
             'activeScan' => $activeScan,
             'recentScans' => $recentScans,
         ]);
+    }
+
+    /**
+     * Ambil progress spider dari ZAP, lalu simpan ke scan job.
+     * Status: running selama < 100, completed saat spider selesai.
+     */
+    private function syncProgress(ScanJob $scanJob): void
+    {
+        if ($scanJob->zap_scan_id === null || $scanJob->status === 'paused') {
+            return;
+        }
+
+        try {
+            $response = Http::timeout(5)->get(rtrim((string) env('ZAP_URL'), '/').'/JSON/spider/view/status/', [
+                'apikey' => env('ZAP_API_KEY'),
+                'scanid' => $scanJob->zap_scan_id,
+            ]);
+
+            $status = $response->successful()
+                ? filter_var($response->json('status'), FILTER_VALIDATE_INT)
+                : false;
+
+            if ($status === false) {
+                return;
+            }
+
+            $progress = max(0, min(100, $status));
+
+            $scanJob->progress = $progress;
+            $scanJob->status = $progress >= 100 ? 'completed' : 'running';
+
+            if ($progress >= 100 && $scanJob->finished_at === null) {
+                $scanJob->finished_at = now();
+            }
+
+            $scanJob->save();
+
+            // Spider selesai: tarik alert dari ZAP dan simpan sebagai vulnerability.
+            if ($progress >= 100) {
+                $this->syncVulnerabilities($scanJob);
+            }
+        } catch (\Throwable $e) {
+            // ZAP sedang tidak bisa dihubungi: pakai progress terakhir, coba lagi saat refresh.
+            Log::warning('ZAP progress sync failed', [
+                'scan_job_id' => $scanJob->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Simpan alert ZAP ke tabel vulnerabilities, di-dedupe lewat fingerprint.
+     */
+    private function syncVulnerabilities(ScanJob $scanJob): void
+    {
+        try {
+            $response = Http::timeout(10)->get(rtrim((string) env('ZAP_URL'), '/').'/JSON/core/view/alerts/', [
+                'apikey' => env('ZAP_API_KEY'),
+                'baseurl' => $scanJob->target->scanUrl(),
+                // 'start' => 0,
+                // 'count' => 500,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('ZAP alerts request failed', [
+                'scan_job_id' => $scanJob->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return;
+        }
+
+        if (! $response->successful()) {
+            Log::warning('ZAP alerts request returned an error', [
+                'scan_job_id' => $scanJob->id,
+                'status' => $response->status(),
+            ]);
+
+            return;
+        }
+
+        foreach ((array) $response->json('alerts', []) as $alert) {
+            if (! is_array($alert)) {
+                continue;
+            }
+
+            try {
+                $this->storeVulnerability($scanJob, $alert);
+            } catch (\Throwable $e) {
+                // Satu alert bermasalah tidak boleh membatalkan alert lainnya.
+                Log::warning('ZAP alert could not be stored', [
+                    'scan_job_id' => $scanJob->id,
+                    'plugin_id' => $alert['pluginId'] ?? null,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $alert
+     */
+    private function storeVulnerability(ScanJob $scanJob, array $alert): void
+    {
+        $url = (string) ($alert['url'] ?? $scanJob->target->scanUrl());
+        $parameter = trim((string) ($alert['param'] ?? '')) ?: null;
+        $cweId = (int) ($alert['cweid'] ?? 0);
+        $fingerprint = hash('sha256', implode('|', [
+            $scanJob->target_id,
+            (int) ($alert['pluginId'] ?? 0),
+            $url,
+            $parameter,
+        ]));
+
+        $vulnerability = Vulnerability::query()->firstOrNew(['fingerprint' => $fingerprint]);
+        $vulnerability->fill([
+            'title' => (string) ($alert['alert'] ?? $alert['name'] ?? 'ZAP finding'),
+            'owasp_category' => $this->owaspCategory($alert),
+            // ZAP memakai -1 untuk alert tanpa CWE; kolom cwe_id unsigned.
+            'cwe_id' => $cweId > 0 ? $cweId : null,
+            'severity' => match (strtolower((string) ($alert['risk'] ?? ''))) {
+                'high' => 'high',
+                'medium' => 'medium',
+                default => 'low',
+            },
+            'url' => $url,
+            'parameter' => $parameter,
+            'attack_payload' => trim((string) ($alert['attack'] ?? '')) ?: null,
+            'evidence_request' => trim((string) ($alert['method'] ?? '').' '.$url) ?: null,
+            'evidence_response' => trim((string) ($alert['evidence'] ?? '')) ?: null,
+            'remediation_recommendation' => trim((string) ($alert['solution'] ?? '')) ?: null,
+        ]);
+        $vulnerability->scanJob()->associate($scanJob);
+        $vulnerability->target()->associate($scanJob->target);
+        $vulnerability->save();
+    }
+
+    /**
+     * Kategori OWASP dari tag alert ZAP, contoh OWASP_2021_A05 -> A05:2021.
+     *
+     * @param  array<string, mixed>  $alert
+     */
+    private function owaspCategory(array $alert): ?string
+    {
+        foreach (array_keys((array) ($alert['tags'] ?? [])) as $tag) {
+            if (preg_match('/^OWASP_(\d{4})_A(\d{2})/', (string) $tag, $matches) === 1) {
+                return 'A'.$matches[2].':'.$matches[1];
+            }
+        }
+
+        return null;
     }
 
     public function store(Request $request): RedirectResponse

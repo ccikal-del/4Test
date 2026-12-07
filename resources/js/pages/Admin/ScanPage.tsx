@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import LayoutApp from '@/layouts/LayoutApp';
 import useZap from '@/hooks/useZap';
 import ActiveScanSection from '@/features/scan/components/ActiveScanSection';
@@ -27,6 +27,21 @@ export default function ScanPage({
     const [owaspResult, setOwaspResult] = useState<OwaspResult | null>(null);
     const [scanError, setScanError] = useState<string | null>(null);
     const { scanOWASP } = useZap();
+
+    const activeScanId = activeScan?.id;
+
+    // Poll progress while a scan is active; the server syncs it from ZAP first.
+    useEffect(() => {
+        if (activeScanId === undefined) {
+            return;
+        }
+
+        const timer = window.setInterval(() => {
+            router.reload({ only: ['activeScan', 'recentScans'] });
+        }, 5000);
+
+        return () => window.clearInterval(timer);
+    }, [activeScanId]);
 
     const handleStartScan = async () => {
         const target = targets.find(
