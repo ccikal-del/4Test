@@ -6,7 +6,7 @@ import useZap from '@/hooks/useZap';
 import ManagementHeaderSection from '@/features/management/components/ManagementHeaderSection';
 import AddTargetSection from '@/features/management/components/AddTargetSection';
 import TargetsListSection from '@/features/management/components/TargetsListSection';
-import ActivityLogSection from '@/features/management/components/ActivityLogSection';
+
 
 import type {
     FilterTab,
@@ -17,7 +17,6 @@ import type {
 export default function ManagementPage({
     targets,
     scanProfiles,
-    latestJobMeta,
 }: ManagementPageProps) {
     const [targetInput, setTargetInput] = useState('');
     const [inputError, setInputError] = useState(false);
@@ -181,7 +180,11 @@ export default function ManagementPage({
                 handleRemove={handleRemove}
             />
 
+<<<<<<< HEAD
             <ActivityLogSection latestJobMeta={latestJobMeta ?? null} />
+=======
+          
+>>>>>>> 54b8e14 (Update project)
         </div>
     );
 }

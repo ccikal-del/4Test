@@ -1,4 +1,5 @@
-import { Head, type ReactNode } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import type { ReactNode } from 'react';
 import LayoutApp from '@/layouts/LayoutApp';
 
 import HeaderReportSection from '@/features/report/components/HeaderReportSection';

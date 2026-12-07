@@ -288,12 +288,7 @@ export default function TargetsListSection({
                         ({verifiedCount} of {targets.length})
                     </span>
                     <span className="text-[#71717a]">•</span>
-                    <span>
-                        Profiles Loaded:{' '}
-                        <span className="text-[#34d399]">
-                            {scanProfiles.length}
-                        </span>
-                    </span>
+                  
                 </div>
 
                 <div className="flex items-center gap-3 font-mono text-xs text-[#71717a]">
