@@ -1,4 +1,3 @@
-
 import { Link } from '@inertiajs/react';
 import type {
     FilterTab,
@@ -16,6 +15,7 @@ interface TargetsListSectionProps {
     filteredTargets: TargetRow[];
     coveragePct: number;
     busyId: number | null;
+    canApproveTarget: boolean;
     handleTriggerScan: (row: TargetRow) => void;
     handleTriggerVerify: (id: number) => void;
     handleRemove: (id: number) => void;
@@ -31,6 +31,7 @@ export default function TargetsListSection({
     filteredTargets,
     coveragePct,
     busyId,
+    canApproveTarget,
     handleTriggerScan,
     handleTriggerVerify,
     handleRemove,
@@ -97,9 +98,7 @@ export default function TargetsListSection({
                         <tr className="bg-[#0f0f12] text-[11px] font-semibold tracking-wider text-[#a1a1aa] uppercase">
                             <th className="px-6 py-3">Target Address</th>
                             <th className="px-6 py-3">Scan Profile</th>
-                            <th className="px-6 py-3">
-                                Verification Status
-                            </th>
+                            <th className="px-6 py-3">Verification Status</th>
                             <th className="px-6 py-3">Added By</th>
                             <th className="px-6 py-3 text-right">Actions</th>
                         </tr>
@@ -137,7 +136,8 @@ export default function TargetsListSection({
 
                                                 <div className="flex min-w-0 flex-col">
                                                     <span className="truncate font-mono text-xs font-medium text-[#fafafa] sm:text-sm">
-                                                        {row.name} — {row.address}
+                                                        {row.name} —{' '}
+                                                        {row.address}
                                                     </span>
                                                     <span className="truncate font-mono text-[10px] text-[#71717a]">
                                                         {row.subtitle}
@@ -203,10 +203,13 @@ export default function TargetsListSection({
                                                         disabled={
                                                             isBusy ||
                                                             isScanning ||
-                                                            scanProfiles.length === 0
+                                                            scanProfiles.length ===
+                                                                0
                                                         }
                                                         onClick={() =>
-                                                            handleTriggerScan(row)
+                                                            handleTriggerScan(
+                                                                row,
+                                                            )
                                                         }
                                                         className={`flex cursor-pointer items-center gap-1 rounded-md px-3 py-1.5 text-xs font-semibold shadow-sm transition-all disabled:opacity-70 ${
                                                             isScanning
@@ -216,7 +219,9 @@ export default function TargetsListSection({
                                                     >
                                                         <span
                                                             className={`material-symbols-outlined text-[14px] ${
-                                                                isBusy ? 'animate-spin' : ''
+                                                                isBusy
+                                                                    ? 'animate-spin'
+                                                                    : ''
                                                             }`}
                                                         >
                                                             {isBusy
@@ -229,27 +234,34 @@ export default function TargetsListSection({
                                                             {isBusy
                                                                 ? 'Starting...'
                                                                 : isScanning
-                                                                  ? row.latestScanStatus === 'queued'
+                                                                  ? row.latestScanStatus ===
+                                                                    'queued'
                                                                       ? 'Queued'
                                                                       : 'Running'
                                                                   : 'Scan'}
                                                         </span>
                                                     </button>
-                                                ) : (
+                                                ) : canApproveTarget ? (
                                                     <button
                                                         type="button"
                                                         disabled={isBusy}
                                                         onClick={() =>
-                                                            handleTriggerVerify(row.id)
+                                                            handleTriggerVerify(
+                                                                row.id,
+                                                            )
                                                         }
                                                         className="flex cursor-pointer items-center gap-1 rounded-md bg-[#7c3aed] px-3 py-1.5 text-xs font-semibold text-[#ede9fe] shadow-sm transition-all hover:brightness-110 active:brightness-95 disabled:opacity-60"
                                                     >
                                                         <span
                                                             className={`material-symbols-outlined text-[14px] ${
-                                                                isBusy ? 'animate-spin' : ''
+                                                                isBusy
+                                                                    ? 'animate-spin'
+                                                                    : ''
                                                             }`}
                                                         >
-                                                            {isBusy ? 'refresh' : 'task_alt'}
+                                                            {isBusy
+                                                                ? 'refresh'
+                                                                : 'task_alt'}
                                                         </span>
                                                         <span>
                                                             {isBusy
@@ -257,12 +269,18 @@ export default function TargetsListSection({
                                                                 : 'Verify'}
                                                         </span>
                                                     </button>
+                                                ) : (
+                                                    <span className="font-mono text-[11px] text-[#71717a]">
+                                                        Awaiting approval
+                                                    </span>
                                                 )}
 
                                                 <button
                                                     type="button"
                                                     disabled={isBusy}
-                                                    onClick={() => handleRemove(row.id)}
+                                                    onClick={() =>
+                                                        handleRemove(row.id)
+                                                    }
                                                     className="cursor-pointer rounded px-2 py-1.5 text-xs text-[#ef4444] transition-colors hover:bg-[#3b1111]/40 hover:text-[#fca5a5] disabled:opacity-50"
                                                 >
                                                     Delete
@@ -288,7 +306,6 @@ export default function TargetsListSection({
                         ({verifiedCount} of {targets.length})
                     </span>
                     <span className="text-[#71717a]">•</span>
-                  
                 </div>
 
                 <div className="flex items-center gap-3 font-mono text-xs text-[#71717a]">

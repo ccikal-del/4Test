@@ -14,9 +14,12 @@ export default function ScanPage({
     activeScan,
     recentScans,
 }: ScanPageProps) {
-    const [selectedTargetId, setSelectedTargetId] = useState<string>(
-        targets[0] ? String(targets[0].id) : '',
-    );
+    const [selectedTargetId, setSelectedTargetId] = useState<string>(() => {
+        const firstTarget =
+            targets.find((target) => target.isVerified) ?? targets[0];
+
+        return firstTarget ? String(firstTarget.id) : '';
+    });
     const [selectedProfileId, setSelectedProfileId] = useState<string>(
         scanProfiles[0] ? String(scanProfiles[0].id) : '',
     );
@@ -48,7 +51,7 @@ export default function ScanPage({
             (item) => String(item.id) === selectedTargetId,
         );
 
-        if (!target || !selectedProfileId || submitting) {
+        if (!target || !target.isVerified || !selectedProfileId || submitting) {
             return;
         }
 

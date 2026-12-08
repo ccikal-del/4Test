@@ -16,6 +16,7 @@ import type {
 export default function ManagementPage({
     targets,
     scanProfiles,
+    permissions,
 }: ManagementPageProps) {
     const [targetInput, setTargetInput] = useState('');
     const [inputError, setInputError] = useState(false);
@@ -31,7 +32,11 @@ export default function ManagementPage({
     const { addTask } = useZap();
 
     // Tambah target
-    const handleAddTarget = async () => {
+    const handleAddTarget = () => {
+        if (!permissions.canCreateTarget) {
+            return;
+        }
+
         const val = targetInput.trim();
 
         if (!val) {
@@ -46,10 +51,6 @@ export default function ManagementPage({
 
         setSubmitting(true);
 
-        // Mulai spider ZAP dulu supaya scan id-nya bisa disimpan di scan job.
-        const response = await addTask(val);
-        const zapScanId = response?.data?.scan;
-
         router.post(
             '/targets',
             {
@@ -57,7 +58,6 @@ export default function ManagementPage({
                 scan_profile_id: selectedProfileId
                     ? Number(selectedProfileId)
                     : null,
-                zap_scan_id: zapScanId ? String(zapScanId) : null,
             },
             {
                 preserveScroll: true,
@@ -69,6 +69,10 @@ export default function ManagementPage({
 
     // Mulai scan target
     const handleTriggerScan = async (row: TargetRow) => {
+        if (row.status !== 'verified') {
+            return;
+        }
+
         const profileId = row.profileId ?? scanProfiles[0]?.id;
 
         if (!profileId) {
@@ -153,16 +157,18 @@ export default function ManagementPage({
 
             <ManagementHeaderSection targetCount={targets.length} />
 
-            <AddTargetSection
-                scanProfiles={scanProfiles}
-                targetInput={targetInput}
-                setTargetInput={setTargetInput}
-                inputError={inputError}
-                selectedProfileId={selectedProfileId}
-                setSelectedProfileId={setSelectedProfileId}
-                submitting={submitting}
-                handleAddTarget={handleAddTarget}
-            />
+            {permissions.canCreateTarget && (
+                <AddTargetSection
+                    scanProfiles={scanProfiles}
+                    targetInput={targetInput}
+                    setTargetInput={setTargetInput}
+                    inputError={inputError}
+                    selectedProfileId={selectedProfileId}
+                    setSelectedProfileId={setSelectedProfileId}
+                    submitting={submitting}
+                    handleAddTarget={handleAddTarget}
+                />
+            )}
 
             <TargetsListSection
                 targets={targets}
@@ -174,6 +180,7 @@ export default function ManagementPage({
                 filteredTargets={filteredTargets}
                 coveragePct={coveragePct}
                 busyId={busyId}
+                canApproveTarget={permissions.canApproveTarget}
                 handleTriggerScan={handleTriggerScan}
                 handleTriggerVerify={handleTriggerVerify}
                 handleRemove={handleRemove}

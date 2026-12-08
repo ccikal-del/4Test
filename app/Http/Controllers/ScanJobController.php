@@ -284,6 +284,8 @@ class ScanJobController extends Controller
         ]);
 
         $target = Target::query()->findOrFail($validated['target_id']);
+        abort_unless($target->is_verified, 403);
+
         $profile = ScanProfile::query()->findOrFail($validated['scan_profile_id']);
 
         $scanJob = new ScanJob([

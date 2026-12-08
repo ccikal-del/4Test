@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property string $role
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -27,12 +28,16 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, VulnerabilityReview> $vulnerabilityReviews
  * @property-read Collection<int, Report> $generatedReports
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'role'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public const ROLE_CHECKER = 'admin_checker';
+
+    public const ROLE_APPROVER = 'admin_approver';
 
     /**
      * Get the attributes that should be cast.
@@ -45,6 +50,16 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function isChecker(): bool
+    {
+        return $this->role === self::ROLE_CHECKER;
+    }
+
+    public function isApprover(): bool
+    {
+        return $this->role === self::ROLE_APPROVER;
     }
 
     public function createdTargets(): HasMany

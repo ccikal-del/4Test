@@ -34,26 +34,49 @@ function scanTarget(User $user, ScanProfile $profile): Target
     return $target;
 }
 
-test('adding a target stores the ZAP scan id as a running scan job', function () {
-    $user = User::factory()->create();
+test('target creation only registers the target, it does not start a scan', function () {
+    $checker = User::factory()->create(['role' => User::ROLE_CHECKER]);
     $profile = scanProfile();
 
-    $this->actingAs($user)->post(route('targets.store'), [
+    $this->actingAs($checker)->post(route('targets.store'), [
         'address' => 'http://internal.test',
         'scan_profile_id' => $profile->id,
-        'zap_scan_id' => '42',
     ])->assertRedirect();
 
-    $target = Target::query()->firstOrFail();
+    expect(Target::query()->firstOrFail()->is_verified)->toBeFalse()
+        ->and(ScanJob::count())->toBe(0);
+});
+
+test('an unverified target cannot be scanned', function () {
+    $checker = User::factory()->create(['role' => User::ROLE_CHECKER]);
+    $profile = scanProfile();
+    $target = scanTarget($checker, $profile);
+    $target->is_verified = false;
+    $target->save();
+
+    $this->actingAs($checker)->post(route('scan-jobs.store'), [
+        'target_id' => $target->id,
+        'scan_profile_id' => $profile->id,
+    ])->assertForbidden();
+
+    expect(ScanJob::count())->toBe(0);
+});
+
+test('a verified target can be scanned', function () {
+    $checker = User::factory()->create(['role' => User::ROLE_CHECKER]);
+    $profile = scanProfile();
+    $target = scanTarget($checker, $profile);
+
+    $this->actingAs($checker)->post(route('scan-jobs.store'), [
+        'target_id' => $target->id,
+        'scan_profile_id' => $profile->id,
+    ])->assertRedirect();
+
     $job = ScanJob::query()->firstOrFail();
 
     expect($job->target_id)->toBe($target->id)
-        ->and($job->scan_profile_id)->toBe($profile->id)
-        ->and($job->zap_scan_id)->toBe('42')
-        ->and($job->status)->toBe('running')
-        ->and($job->progress)->toBe(0)
-        ->and($job->started_at)->not->toBeNull()
-        ->and($job->finished_at)->toBeNull();
+        ->and($job->status)->toBe('queued')
+        ->and($job->progress)->toBe(0);
 });
 
 test('ZAP progress marks the scan job completed at 100', function () {

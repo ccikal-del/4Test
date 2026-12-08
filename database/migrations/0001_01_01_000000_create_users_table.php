@@ -17,6 +17,10 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            // admin_checker: submit remediation, admin_approver: approve/reject.
+            $table->enum('role', ['admin_checker', 'admin_approver'])
+                ->default('admin_checker')
+                ->index();
             $table->rememberToken();
             $table->timestamps();
         });

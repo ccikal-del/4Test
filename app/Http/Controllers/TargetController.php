@@ -13,7 +13,7 @@ use Inertia\Response;
 
 class TargetController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $scanProfiles = ScanProfile::query()
             ->orderBy('id')
@@ -76,6 +76,10 @@ class TargetController extends Controller
         return Inertia::render('Admin/ManagementPage', [
             'targets' => $targets,
             'scanProfiles' => $profilesPayload,
+            'permissions' => [
+                'canCreateTarget' => $request->user()?->isChecker() ?? false,
+                'canApproveTarget' => $request->user()?->isApprover() ?? false,
+            ],
             'latestJobMeta' => $latestJob !== null ? [
                 'id' => $latestJob->id,
                 'status' => $latestJob->status,
@@ -87,13 +91,14 @@ class TargetController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        abort_unless($request->user()?->isChecker() ?? false, 403);
+
         $validated = $request->validate([
             'address' => ['required', 'string', 'max:255'],
             'name' => ['nullable', 'string', 'max:255'],
             'target_type' => ['nullable', 'in:web,api'],
             'environment' => ['nullable', 'string', 'max:50'],
             'scan_profile_id' => ['nullable', 'exists:scan_profiles,id'],
-            'zap_scan_id' => ['nullable', 'string', 'max:255'],
         ]);
 
         $creator = $request->user() ?? User::query()->firstOrFail();
@@ -109,32 +114,19 @@ class TargetController extends Controller
             'environment' => $validated['environment'] ?? 'staging',
             'is_verified' => false,
         ]);
-        $profile = null;
         if (! empty($validated['scan_profile_id'])) {
-            $profile = ScanProfile::query()->findOrFail($validated['scan_profile_id']);
-            $target->scanProfile()->associate($profile);
+            $target->scanProfile()->associate(ScanProfile::query()->findOrFail($validated['scan_profile_id']));
         }
         $target->creator()->associate($creator);
         $target->save();
 
-        // ZAP starts the spider when /addtask is called, so store its scan id as a scan job.
-        if ($profile !== null && ! empty($validated['zap_scan_id'])) {
-            $scanJob = new ScanJob([
-                'zap_scan_id' => $validated['zap_scan_id'],
-                'status' => 'running',
-                'progress' => 0,
-                'started_at' => now(),
-            ]);
-            $scanJob->target()->associate($target);
-            $scanJob->scanProfile()->associate($profile);
-            $scanJob->save();
-        }
-
         return back();
     }
 
-    public function verify(Target $target): RedirectResponse
+    public function verify(Request $request, Target $target): RedirectResponse
     {
+        abort_unless($request->user()?->isApprover() ?? false, 403);
+
         $target->is_verified = true;
         $target->save();
 

@@ -29,9 +29,15 @@ export interface ScanProfileOption {
     activeScanEnabled: boolean;
 }
 
+export interface ManagementPermissions {
+    canCreateTarget: boolean;
+    canApproveTarget: boolean;
+}
+
 export interface ManagementPageProps {
     targets: TargetRow[];
     scanProfiles: ScanProfileOption[];
+    permissions: ManagementPermissions;
     latestJobMeta?: {
         id: number;
         status: string;

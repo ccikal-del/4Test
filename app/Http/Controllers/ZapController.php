@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Target;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -38,6 +39,21 @@ class ZapController extends Controller
 
     public function addTask(Request $request)
     {
+        $targetUrl = (string) $request->input('url');
+
+        // Scan hanya boleh untuk target yang sudah di-approve admin approver.
+        $isVerified = Target::query()
+            ->where('target_url', $targetUrl)
+            ->where('is_verified', true)
+            ->exists();
+
+        if (! $isVerified) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Target belum di-approve oleh admin approver.',
+            ], 403);
+        }
+
         $zapUrl = env('ZAP_URL');
         $apiKey = env('ZAP_API_KEY');
 

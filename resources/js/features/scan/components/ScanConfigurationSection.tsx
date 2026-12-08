@@ -13,7 +13,15 @@ function ScanConfigurationSection({
     onThrottleChange,
     onStartScan,
 }: ScanConfigurationSectionProps) {
-    const startDisabled = submitting || !selectedTargetId || !selectedProfileId;
+    const selectedTarget = targets.find(
+        (target) => String(target.id) === selectedTargetId,
+    );
+    const selectedTargetVerified = selectedTarget?.isVerified === true;
+    const startDisabled =
+        submitting ||
+        !selectedTargetId ||
+        !selectedProfileId ||
+        !selectedTargetVerified;
 
     return (
         <section className="relative flex flex-col gap-7 overflow-hidden rounded-xl bg-[#121215] p-6 shadow-sm">
@@ -215,9 +223,11 @@ function ScanConfigurationSection({
                         verified_user
                     </span>
                     <span>
-                        {scanStartedNotice
-                            ? 'ZAP alerts loaded successfully.'
-                            : 'Policy check passed. No production lockups detected.'}
+                        {!selectedTargetVerified
+                            ? 'Target must be approved by an admin approver before scanning.'
+                            : scanStartedNotice
+                              ? 'ZAP alerts loaded successfully.'
+                              : 'Policy check passed. No production lockups detected.'}
                     </span>
                 </div>
                 <button
@@ -232,9 +242,11 @@ function ScanConfigurationSection({
                     <span>
                         {submitting
                             ? 'Scanning...'
-                            : scanStartedNotice
-                              ? 'Alerts Loaded'
-                              : 'Start Security Scan'}
+                            : !selectedTargetVerified
+                              ? 'Awaiting Approval'
+                              : scanStartedNotice
+                                ? 'Alerts Loaded'
+                                : 'Start Security Scan'}
                     </span>
                 </button>
             </div>
