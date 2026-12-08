@@ -223,17 +223,11 @@ function ScanConfigurationSection({
                         verified_user
                     </span>
                     <span>
-<<<<<<< Updated upstream
                         {!selectedTargetVerified
                             ? 'Target must be approved by an admin approver before scanning.'
                             : scanStartedNotice
-                              ? 'ZAP alerts loaded successfully.'
+                              ? 'Scan job started and synced to database.'
                               : 'Policy check passed. No production lockups detected.'}
-=======
-                        {scanStartedNotice
-                            ? 'Scan job started and synced to database.'
-                            : 'Policy check passed. No production lockups detected.'}
->>>>>>> Stashed changes
                     </span>
                 </div>
                 <button
@@ -247,19 +241,12 @@ function ScanConfigurationSection({
                     </span>
                     <span>
                         {submitting
-<<<<<<< Updated upstream
-                            ? 'Scanning...'
+                            ? 'Starting Scan...'
                             : !selectedTargetVerified
                               ? 'Awaiting Approval'
                               : scanStartedNotice
-                                ? 'Alerts Loaded'
+                                ? 'Scan Started'
                                 : 'Start Security Scan'}
-=======
-                            ? 'Starting Scan...'
-                            : scanStartedNotice
-                              ? 'Scan Started'
-                              : 'Start Security Scan'}
->>>>>>> Stashed changes
                     </span>
                 </button>
             </div>
