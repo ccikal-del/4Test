@@ -164,7 +164,6 @@ export default function LayoutApp({ children, title }: LayoutAppProps) {
                     <div className="flex h-16 items-center justify-between px-6">
                         <Link
                             href="/"
-                            prefetch
                             className="flex items-center gap-3"
                         >
                             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#7c3aed] text-[#ede9fe]">
@@ -205,7 +204,6 @@ export default function LayoutApp({ children, title }: LayoutAppProps) {
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    prefetch
                                     onClick={() =>
                                         setMobileSidebarOpen(false)
                                     }

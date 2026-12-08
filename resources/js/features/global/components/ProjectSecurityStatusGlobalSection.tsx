@@ -55,7 +55,6 @@ function ProjectSecurityStatusGlobalSection({
                     </div>
                     <Link
                         href="/vulnerabilities"
-                        prefetch
                         className="flex h-8 items-center rounded-lg bg-[#18181b] px-2.5 text-[#71717a] transition-colors hover:bg-[#1e1e22] hover:text-[#fafafa]"
                         title="View vulnerabilities"
                     >
@@ -192,7 +191,6 @@ function ProjectSecurityStatusGlobalSection({
                                         <td className="px-3 py-3 text-right">
                                             <Link
                                                 href={`/vulnerabilities?target_id=${row.id}`}
-                                                prefetch
                                                 className="inline-flex rounded p-1 text-[#71717a] transition-colors hover:bg-[#1e1e22] hover:text-[#fafafa]"
                                             >
                                                 <span className="material-symbols-outlined text-[18px]">

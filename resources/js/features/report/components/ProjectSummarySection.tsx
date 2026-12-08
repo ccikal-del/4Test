@@ -216,7 +216,6 @@ export default function ProjectSummarySection({
                                 <td className="px-4 py-3.5 text-right">
                                     <Link
                                         href={`/vulnerabilities?target_id=${project.id}`}
-                                        prefetch
                                         aria-label={`View findings for ${project.name}`}
                                         className="inline-flex rounded p-1 text-[#a1a1aa] transition-colors hover:bg-[#18181b] hover:text-[#fafafa]"
                                     >

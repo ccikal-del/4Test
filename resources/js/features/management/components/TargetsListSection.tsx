@@ -294,7 +294,6 @@ export default function TargetsListSection({
                 <div className="flex items-center gap-3 font-mono text-xs text-[#71717a]">
                     <Link
                         href="/scan-jobs"
-                        prefetch
                         className="text-[11px] tracking-wider text-[#a78bfa] uppercase hover:underline"
                     >
                         Open Scan Center →

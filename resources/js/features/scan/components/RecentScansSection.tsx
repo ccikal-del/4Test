@@ -44,7 +44,6 @@ function RecentScansSection({ recentScans }: RecentScansSectionProps) {
                 </div>
                 <Link
                     href="/vulnerabilities"
-                    prefetch
                     className="font-mono text-[11px] text-[#a78bfa] hover:underline"
                 >
                     View History
@@ -96,7 +95,6 @@ function RecentScansSection({ recentScans }: RecentScansSectionProps) {
                                 </div>
                                 <Link
                                     href={`/vulnerabilities?scan_job_id=${scan.id}`}
-                                    prefetch
                                     className="ml-2 shrink-0 text-xs font-medium text-[#a78bfa] hover:text-[#c4b5fd]"
                                 >
                                     View Findings
