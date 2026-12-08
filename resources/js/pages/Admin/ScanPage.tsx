@@ -1,12 +1,12 @@
 import { Head, router } from '@inertiajs/react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import LayoutApp from '@/layouts/LayoutApp';
 import useZap from '@/hooks/useZap';
 import ActiveScanSection from '@/features/scan/components/ActiveScanSection';
 import OwaspAlertsSection from '@/features/scan/components/OwaspAlertsSection';
 import RecentScansSection from '@/features/scan/components/RecentScansSection';
 import ScanConfigurationSection from '@/features/scan/components/ScanConfigurationSection';
-import { OwaspResult, ScanPageProps } from '@/features/scan/type/scan';
+import { ScanPageProps } from '@/features/scan/type/scan';
 
 export default function ScanPage({
     targets,
@@ -27,24 +27,56 @@ export default function ScanPage({
     const [submitting, setSubmitting] = useState(false);
     const [scanStartedNotice, setScanStartedNotice] = useState(false);
     const [updatingStatus, setUpdatingStatus] = useState(false);
-    const [owaspResult, setOwaspResult] = useState<OwaspResult | null>(null);
     const [scanError, setScanError] = useState<string | null>(null);
-    const { scanOWASP } = useZap();
+    const [completedScanId, setCompletedScanId] = useState<number | null>(null);
+    const trackedScanIdRef = useRef<number | null>(activeScan?.id ?? null);
+    const awaitingFastCompleteRef = useRef(false);
+    const { addTask } = useZap();
 
     const activeScanId = activeScan?.id;
+    const activeScanStatus = activeScan?.status;
 
-    // Poll progress while a scan is active; the server syncs it from ZAP first.
+    // Remember the active scan ID so we can show its 100% Completed card once finished.
     useEffect(() => {
-        if (activeScanId === undefined) {
+        if (activeScanId !== undefined) {
+            trackedScanIdRef.current = activeScanId;
+            awaitingFastCompleteRef.current = false;
+            setCompletedScanId(null);
+            return;
+        }
+
+        if (trackedScanIdRef.current !== null) {
+            const finishedId = trackedScanIdRef.current;
+            trackedScanIdRef.current = null;
+            if (recentScans.some((scan) => scan.id === finishedId)) {
+                setCompletedScanId(finishedId);
+            }
+        } else if (awaitingFastCompleteRef.current && recentScans[0]) {
+            awaitingFastCompleteRef.current = false;
+            setCompletedScanId(recentScans[0].id);
+        }
+    }, [activeScanId, recentScans]);
+
+    const completedScan = useMemo(() => {
+        if (activeScan || completedScanId === null) {
+            return null;
+        }
+
+        return recentScans.find((scan) => scan.id === completedScanId) ?? null;
+    }, [activeScan, completedScanId, recentScans]);
+
+    // Poll progress while a scan is active; the server syncs it from ZAP and stores in DB.
+    useEffect(() => {
+        if (activeScanId === undefined || activeScanStatus === 'paused') {
             return;
         }
 
         const timer = window.setInterval(() => {
             router.reload({ only: ['activeScan', 'recentScans'] });
-        }, 5000);
+        }, 2500);
 
         return () => window.clearInterval(timer);
-    }, [activeScanId]);
+    }, [activeScanId, activeScanStatus]);
 
     const handleStartScan = async () => {
         const target = targets.find(
@@ -57,19 +89,46 @@ export default function ScanPage({
 
         setSubmitting(true);
         setScanError(null);
+        setCompletedScanId(null);
 
-        const response = await scanOWASP(target.targetUrl);
+        const response = await addTask(target.targetUrl);
+        const zapScanId = response?.data?.scan;
+        const hasZapScanId =
+            zapScanId !== undefined &&
+            zapScanId !== null &&
+            String(zapScanId).trim() !== '';
 
-        if (!response?.success) {
-            setScanError(response?.message ?? 'Unable to fetch ZAP alerts.');
+        if (!response?.success || !hasZapScanId) {
+            setScanError(
+                response?.message ??
+                    'Unable to start ZAP spider scan. Make sure OWASP ZAP is running.',
+            );
             setSubmitting(false);
             return;
         }
 
-        setOwaspResult((response.data ?? null) as OwaspResult | null);
-        setScanStartedNotice(true);
-        setTimeout(() => setScanStartedNotice(false), 2000);
-        setSubmitting(false);
+        awaitingFastCompleteRef.current = true;
+
+        router.post(
+            '/scan-jobs',
+            {
+                target_id: target.id,
+                scan_profile_id: Number(selectedProfileId),
+                zap_scan_id: String(zapScanId),
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setScanStartedNotice(true);
+                    setTimeout(() => setScanStartedNotice(false), 2500);
+                },
+                onError: () => {
+                    awaitingFastCompleteRef.current = false;
+                    setScanError('Failed to save scan job to database.');
+                },
+                onFinish: () => setSubmitting(false),
+            },
+        );
     };
 
     const handleUpdateStatus = (nextStatus: string) => {
@@ -112,14 +171,13 @@ export default function ScanPage({
                 <div className="flex flex-col gap-6 lg:col-span-5">
                     <ActiveScanSection
                         activeScan={activeScan}
+                        completedScan={completedScan}
                         updatingStatus={updatingStatus}
                         onUpdateStatus={handleUpdateStatus}
+                        onDismissCompleted={() => setCompletedScanId(null)}
                     />
 
-                    <OwaspAlertsSection
-                        result={owaspResult}
-                        error={scanError}
-                    />
+                    <OwaspAlertsSection result={null} error={scanError} />
 
                     <RecentScansSection recentScans={recentScans} />
                 </div>

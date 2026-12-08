@@ -175,3 +175,45 @@ test('ZAP alerts are stored as vulnerabilities when the scan completes', functio
         ->and($vulnerability->evidence_request)->toBe('GET http://internal.test/')
         ->and($vulnerability->fingerprint)->toHaveLength(64);
 });
+
+test('starting a scan job from scan center saves progress in db and syncs to completion', function () {
+    $user = User::factory()->create();
+    $profile = scanProfile();
+    $target = scanTarget($user, $profile);
+
+    Http::fake([
+        '*spider/view/status*' => Http::sequence()
+            ->push(['status' => '35'])
+            ->push(['status' => '100']),
+        '*core/view/alerts*' => Http::response(['alerts' => []]),
+    ]);
+
+    $this->actingAs($user)->post(route('scan-jobs.store'), [
+        'target_id' => $target->id,
+        'scan_profile_id' => $profile->id,
+        'zap_scan_id' => '0',
+    ])->assertRedirect();
+
+    $job = ScanJob::query()->firstOrFail();
+
+    expect($job->zap_scan_id)->toBe('0')
+        ->and($job->status)->toBe('running')
+        ->and($job->progress)->toBe(35)
+        ->and($job->finished_at)->toBeNull();
+
+    $this->actingAs($user)->get(route('scan'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Admin/ScanPage')
+            ->where('activeScan', null)
+            ->where('recentScans.0.id', $job->id)
+            ->where('recentScans.0.progress', 100)
+            ->where('recentScans.0.status', 'completed')
+        );
+
+    $job->refresh();
+
+    expect($job->progress)->toBe(100)
+        ->and($job->status)->toBe('completed')
+        ->and($job->finished_at)->not->toBeNull();
+});

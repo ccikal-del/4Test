@@ -43,6 +43,8 @@ export interface ActiveScanData {
 export interface RecentScanItem {
     id: number;
     zapScanId: string;
+    status?: string;
+    progress?: number;
     targetId: number;
     targetName: string;
     targetUrl: string;
@@ -87,8 +89,10 @@ export interface ScanConfigurationSectionProps {
 
 export interface ActiveScanSectionProps {
     activeScan: ActiveScanData | null;
+    completedScan?: RecentScanItem | null;
     updatingStatus: boolean;
     onUpdateStatus: (status: string) => void;
+    onDismissCompleted?: () => void;
 }
 
 export interface OwaspAlertsSectionProps {

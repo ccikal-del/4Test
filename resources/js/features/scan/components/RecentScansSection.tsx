@@ -73,10 +73,15 @@ function RecentScansSection({ recentScans }: RecentScansSectionProps) {
                                         </span>
                                     </div>
                                     <div className="flex min-w-0 flex-col">
-                                        <span className="truncate font-mono text-xs font-semibold text-[#fafafa]">
-                                            {scan.targetName} (
-                                            {scan.profileName})
-                                        </span>
+                                        <div className="flex items-center gap-2">
+                                            <span className="truncate font-mono text-xs font-semibold text-[#fafafa]">
+                                                {scan.targetName} (
+                                                {scan.profileName})
+                                            </span>
+                                            <span className="shrink-0 rounded bg-[#065f46]/40 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#34d399]">
+                                                {scan.progress ?? 100}%
+                                            </span>
+                                        </div>
                                         <span className="text-[11px] text-[#a1a1aa]">
                                             {scan.finishedAtHuman} •{' '}
                                             {visual.hasAny ? (

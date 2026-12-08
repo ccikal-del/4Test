@@ -8,6 +8,7 @@ use App\Models\Target;
 use App\Models\Vulnerability;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -105,6 +106,8 @@ class ScanJobController extends Controller
             ->map(static fn (ScanJob $job): array => [
                 'id' => $job->id,
                 'zapScanId' => $job->zap_scan_id ?? (string) $job->id,
+                'status' => $job->status,
+                'progress' => $job->progress,
                 'targetId' => $job->target_id,
                 'targetName' => $job->target->name,
                 'targetUrl' => $job->target->target_url,
@@ -203,22 +206,26 @@ class ScanJobController extends Controller
             return;
         }
 
-        foreach ((array) $response->json('alerts', []) as $alert) {
-            if (! is_array($alert)) {
-                continue;
-            }
+        $alerts = (array) $response->json('alerts', []);
 
-            try {
-                $this->storeVulnerability($scanJob, $alert);
-            } catch (\Throwable $e) {
-                // Satu alert bermasalah tidak boleh membatalkan alert lainnya.
-                Log::warning('ZAP alert could not be stored', [
-                    'scan_job_id' => $scanJob->id,
-                    'plugin_id' => $alert['pluginId'] ?? null,
-                    'error' => $e->getMessage(),
-                ]);
+        DB::transaction(function () use ($scanJob, $alerts): void {
+            foreach ($alerts as $alert) {
+                if (! is_array($alert)) {
+                    continue;
+                }
+
+                try {
+                    $this->storeVulnerability($scanJob, $alert);
+                } catch (\Throwable $e) {
+                    // Satu alert bermasalah tidak boleh membatalkan alert lainnya.
+                    Log::warning('ZAP alert could not be stored', [
+                        'scan_job_id' => $scanJob->id,
+                        'plugin_id' => $alert['pluginId'] ?? null,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
             }
-        }
+        });
     }
 
     /**
@@ -288,15 +295,21 @@ class ScanJobController extends Controller
 
         $profile = ScanProfile::query()->findOrFail($validated['scan_profile_id']);
 
+        $hasZapScanId = isset($validated['zap_scan_id']) && trim($validated['zap_scan_id']) !== '';
+
         $scanJob = new ScanJob([
-            'zap_scan_id' => $validated['zap_scan_id'] ?? (string) random_int(1004, 9999),
-            'status' => 'queued',
+            'zap_scan_id' => $hasZapScanId ? trim($validated['zap_scan_id']) : (string) random_int(1004, 9999),
+            'status' => $hasZapScanId ? 'running' : 'queued',
             'progress' => 0,
             'started_at' => now(),
         ]);
         $scanJob->target()->associate($target);
         $scanJob->scanProfile()->associate($profile);
         $scanJob->save();
+
+        if ($hasZapScanId) {
+            $this->syncProgress($scanJob);
+        }
 
         return back();
     }
@@ -307,11 +320,36 @@ class ScanJobController extends Controller
             'status' => ['required', 'in:queued,running,paused,stopped,completed'],
         ]);
 
-        $scanJob->status = $validated['status'];
-        if ($validated['status'] === 'stopped' || $validated['status'] === 'completed') {
+        $nextStatus = $validated['status'];
+        $scanJob->status = $nextStatus;
+        if ($nextStatus === 'stopped' || $nextStatus === 'completed') {
             $scanJob->finished_at = now();
         }
         $scanJob->save();
+
+        if ($scanJob->zap_scan_id !== null) {
+            $zapAction = match ($nextStatus) {
+                'paused' => 'pause',
+                'running' => 'resume',
+                'stopped' => 'stop',
+                default => null,
+            };
+
+            if ($zapAction !== null && env('ZAP_URL')) {
+                try {
+                    Http::timeout(3)->get(rtrim((string) env('ZAP_URL'), '/')."/JSON/spider/action/{$zapAction}/", [
+                        'apikey' => env('ZAP_API_KEY'),
+                        'scanId' => $scanJob->zap_scan_id,
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::warning('ZAP spider status action failed', [
+                        'scan_job_id' => $scanJob->id,
+                        'action' => $zapAction,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+        }
 
         return back();
     }
